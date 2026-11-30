@@ -1136,7 +1136,7 @@ export default function CmsContentEditor({ onContentUpdated }) {
 
           {/* Device Frame */}
           <div
-            className={`w-full bg-white text-slate-900 shadow-2xl transition-all duration-300 origin-top ${
+            className={`w-full bg-white text-slate-900 shadow-2xl transition-all duration-300 origin-top overflow-hidden ${
               deviceMode === 'desktop'
                 ? 'max-w-full rounded-2xl border border-slate-200'
                 : deviceMode === 'tablet'
@@ -1159,7 +1159,24 @@ export default function CmsContentEditor({ onContentUpdated }) {
             </div>
 
             {/* Live Render Tree */}
-            <div className="overflow-x-hidden">
+            <div className="overflow-x-hidden overflow-y-auto" style={{ maxHeight: deviceMode === 'desktop' ? 'none' : '720px' }}>
+              <div
+                style={
+                  deviceMode === 'mobile'
+                    ? {
+                        transform: 'scale(0.45)',
+                        transformOrigin: 'top left',
+                        width: '222.22%'
+                      }
+                    : deviceMode === 'tablet'
+                    ? {
+                        transform: 'scale(0.65)',
+                        transformOrigin: 'top left',
+                        width: '153.85%'
+                      }
+                    : {}
+                }
+              >
               {/* Navbar */}
               <Navbar
                 general={content.general}
@@ -1222,6 +1239,7 @@ export default function CmsContentEditor({ onContentUpdated }) {
                 onOpenEmployerModal={() => {}}
                 onOpenAdminModal={() => {}}
               />
+              </div>
             </div>
           </div>
         </main>

@@ -4,9 +4,9 @@ import { ArrowRight, ShieldCheck, Building2, UserPlus } from 'lucide-react';
 export default function CtaBannerSection({ config, onOpenEmployerModal, onOpenCandidateModal }) {
   if (!config || config.enabled === false) return null;
 
-  const title = config.title || 'Uluslararası Projeniz İçin Kalifiye İşgücüne mi İhtiyacınız Var?';
-  const subtitle = config.subtitle || 'Trade testlerinden geçmiş hazır personellerimiz ve hızlı vize sürecimizle 14 günde sahanızdayız.';
-  const buttonText = config.buttonText || 'Hemen Talep Oluştur';
+  const title = config.title || 'Need Qualified Workforce for Your Global Project?';
+  const subtitle = config.subtitle || 'Trade-tested personnel, rapid 14-day mobilization and full legal clearance — delivered worldwide.';
+  const buttonText = config.buttonText || 'Request Manpower Now';
   const action = config.action || 'employer';
 
   const handleClick = () => {
@@ -33,7 +33,7 @@ export default function CtaBannerSection({ config, onOpenEmployerModal, onOpenCa
           isDark ? 'bg-white/10 text-white border border-white/20' : 'bg-blue-50 text-blue-700 border border-blue-200'
         }`}>
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span>Hızlı Dağıtım & Küresel Güvence</span>
+          <span>Fast Deployment & Global Assurance</span>
         </div>
 
         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight max-w-3xl mx-auto leading-tight">

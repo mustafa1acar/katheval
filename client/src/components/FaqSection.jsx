@@ -4,8 +4,8 @@ import { ChevronDown, HelpCircle } from 'lucide-react';
 export default function FaqSection({ config }) {
   if (!config || config.enabled === false) return null;
 
-  const title = config.title || 'Sıkça Sorulan Sorular';
-  const subtitle = config.subtitle || 'İşgücü temini, vize işlemleri ve aday süreçleri hakkında merak edilenler';
+  const title = config.title || 'Frequently Asked Questions';
+  const subtitle = config.subtitle || 'Everything about manpower deployment, visas, and worker certification.';
   const items = config.items || [];
 
   const [openIndex, setOpenIndex] = useState(0);
@@ -25,7 +25,7 @@ export default function FaqSection({ config }) {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="text-center space-y-3">
           <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest font-bold text-blue-700 bg-blue-50 border border-blue-200 px-3.5 py-1.5 rounded-full">
-            <HelpCircle className="w-3.5 h-3.5" /> SSS & Rehber
+            <HelpCircle className="w-3.5 h-3.5" /> FAQ & Guide
           </span>
           <h2 className="text-3xl sm:text-4xl font-black text-slate-900">
             {title}

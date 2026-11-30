@@ -102,34 +102,34 @@ module.exports = {
   },
   layout: {
     sections: [
-      { id: "hero", type: "hero", name: "Hero / Ana Banner", enabled: true, bgStyle: "gradient" },
-      { id: "stats", type: "stats", name: "İstatistik Sayaçları", enabled: true, bgStyle: "white" },
-      { id: "jobs", type: "jobs", name: "Açık İş Pozisyonları Vitrini", enabled: true, bgStyle: "white" },
-      { id: "industries", type: "industries", name: "İşgücü Sektörleri (Labor Sectors)", enabled: true, bgStyle: "white" },
-      { id: "features", type: "features", name: "Neden Katheval (Kurumsal Özellikler)", enabled: true, bgStyle: "slate" },
+      { id: "hero", type: "hero", name: "Hero / Main Banner", enabled: true, bgStyle: "gradient" },
+      { id: "stats", type: "stats", name: "Key Statistics Display", enabled: true, bgStyle: "white" },
+      { id: "jobs", type: "jobs", name: "Live Job Openings Showcase", enabled: true, bgStyle: "white" },
+      { id: "industries", type: "industries", name: "Labor Sectors & Trades Grid", enabled: true, bgStyle: "white" },
+      { id: "features", type: "features", name: "Why Katheval — Enterprise Features", enabled: true, bgStyle: "slate" },
       {
         id: "cta_banner",
         type: "cta_banner",
-        name: "Özel Eylem Çağrısı (CTA Banner)",
+        name: "Call-to-Action Banner",
         enabled: true,
         bgStyle: "blue",
-        title: "Uluslararası Projeniz İçin Kalifiye İşgücüne mi İhtiyacınız Var?",
-        subtitle: "Trade testlerinden geçmiş hazır personellerimiz ve hızlı vize sürecimizle 14 günde sahanızdayız.",
-        buttonText: "Hemen İşveren Talebi Oluştur",
+        title: "Need Qualified Workforce for Your Global Project?",
+        subtitle: "Trade-tested personnel, rapid 14-day mobilization and full legal clearance — delivered worldwide.",
+        buttonText: "Request Manpower Now",
         action: "employer"
       },
       {
         id: "faq",
         type: "faq",
-        name: "Sıkça Sorulan Sorular (FAQ)",
+        name: "FAQ Knowledge Base",
         enabled: true,
         bgStyle: "white",
-        title: "Sıkça Sorulan Sorular",
-        subtitle: "İşgücü temini, vize işlemleri ve aday süreçleri hakkında merak edilenler",
+        title: "Frequently Asked Questions",
+        subtitle: "Everything about manpower deployment, visas, and worker certification.",
         items: [
-          { q: "İşçilerin mesleki yeterlilikleri nasıl doğrulanıyor?", a: "Tüm adaylarımız sahaya gönderilmeden önce pratik meslek testlerine (Trade Test) ve teknik yeterlilik sınavlarına tabi tutulur." },
-          { q: "Vize ve yasal prosedürler ne kadar sürer?", a: "Konsolosluk ve yurtdışı çalışma izinleri anlaşmalı olduğumuz ülkeler için ortalama 14 gün içerisinde tamamlanmaktadır." },
-          { q: "Hangi sektörlerde işgücü sağlıyorsunuz?", a: "İnşaat, petrol & doğalgaz, otelcilik & gastronomi, lojistik, depolama, MEP teknik bakım ve genel işgücü başta olmak üzere geniş bir yelpazede hizmet veriyoruz." }
+          { q: "How are worker trade skills verified?", a: "All candidates undergo certified practical trade testing at authorized vocational facilities before deployment." },
+          { q: "How long do visa and legal procedures take?", a: "Consular processing and overseas work permits for partner countries are completed within an average of 14 days." },
+          { q: "Which industries do you supply manpower for?", a: "We serve construction, oil & gas, hospitality & catering, logistics, warehousing, MEP technical maintenance, and general labor across global projects." }
         ]
       }
     ]
