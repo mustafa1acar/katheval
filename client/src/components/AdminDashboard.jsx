@@ -62,10 +62,10 @@ const LoginScreen = ({ onLogin, onClose, isEditorRoute }) => {
       if (res.success) {
         onLogin(res.user);
       } else {
-        setErr(res.message || 'Geçersiz kullanıcı adı veya şifre.');
+        setErr(res.message || 'Invalid username, email, or password.');
       }
     } catch (e) {
-      setErr('Bağlantı hatası: ' + e.message);
+      setErr('Connection error: ' + e.message);
     } finally {
       setLoading(false);
     }
@@ -77,10 +77,10 @@ const LoginScreen = ({ onLogin, onClose, isEditorRoute }) => {
       <button
         onClick={onClose}
         className="absolute top-6 right-6 p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-all border border-white/10 flex items-center gap-2 text-xs font-semibold"
-        title="Girişi Kapat"
+        title="Return to Website"
       >
         <X className="w-5 h-5" />
-        <span className="hidden sm:inline">Siteye Dön</span>
+        <span className="hidden sm:inline">Back to site</span>
       </button>
 
       <div className="w-full max-w-md relative z-10">
@@ -90,10 +90,10 @@ const LoginScreen = ({ onLogin, onClose, isEditorRoute }) => {
             <ShieldCheck className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-2xl font-black text-white tracking-tight">
-            {isEditorRoute ? 'Editör Yönetim Paneli' : 'Katheval Yetkili Girişi'}
+            {isEditorRoute ? 'WordPress-Style Visual Customizer' : 'Katheval Portal Access'}
           </h1>
           <p className="text-slate-400 text-xs mt-1">
-            Güvenli kimlik doğrulama &bull; <span className="text-blue-400 font-semibold">katheval.al</span>
+            Secure Authentication Gateway &bull; <span className="text-blue-400 font-semibold">katheval.al</span>
           </p>
         </div>
 
@@ -107,14 +107,14 @@ const LoginScreen = ({ onLogin, onClose, isEditorRoute }) => {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                Kullanıcı Adı veya E-posta
+                Username or Work Email
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   id="admin-username-input"
                   type="text"
-                  placeholder="örn: editor@katheval.al"
+                  placeholder="e.g. editor@katheval.al"
                   value={identifier}
                   onChange={e => setIdentifier(e.target.value)}
                   className="w-full bg-slate-800/60 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 font-mono"
@@ -126,7 +126,7 @@ const LoginScreen = ({ onLogin, onClose, isEditorRoute }) => {
 
             <div>
               <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                Şifre
+                Password
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -149,15 +149,15 @@ const LoginScreen = ({ onLogin, onClose, isEditorRoute }) => {
               className="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-blue-500/25 transition-all disabled:opacity-60 flex items-center justify-center gap-2 mt-2"
             >
               {loading ? (
-                <><RefreshCw className="w-4 h-4 animate-spin" /> Doğrulanıyor...</>
+                <><RefreshCw className="w-4 h-4 animate-spin" /> Authenticating...</>
               ) : (
-                <><Zap className="w-4 h-4" /> Giriş Yap</>
+                <><Zap className="w-4 h-4" /> Sign In to Customizer</>
               )}
             </button>
           </form>
 
           <div className="pt-2 border-t border-white/5 text-center text-[11px] text-slate-500">
-            <p>Yalnızca yetkili kullanıcılar erişebilir &bull; SSL Korumalı Bağlantı</p>
+            <p>Authorized Personnel Only &bull; 256-Bit SSL Encrypted</p>
           </div>
         </div>
       </div>
@@ -339,13 +339,13 @@ export default function AdminDashboard({ isOpen, onClose, onContentUpdated, isEd
 
   const navItems = currentUser?.role === 'Editor'
     ? [
-        { id: 'cms', label: 'Site İçerik Editörü', icon: LayoutTemplate }
+        { id: 'cms', label: 'Visual Customizer', icon: LayoutTemplate }
       ]
     : [
-        { id: 'cms',        label: 'Site İçerik Editörü', icon: LayoutTemplate },
-        { id: 'candidates', label: 'Candidates', icon: Users, count: adminStatus?.stats?.total_candidates },
-        { id: 'demands',    label: 'Employer Orders', icon: Building2, count: adminStatus?.stats?.total_employer_requests },
-        { id: 'jobs',       label: 'Vacancies', icon: Briefcase, count: adminStatus?.stats?.active_vacancies },
+        { id: 'cms',        label: 'Visual Customizer', icon: LayoutTemplate },
+        { id: 'candidates', label: 'Candidates Pool', icon: Users, count: adminStatus?.stats?.total_candidates },
+        { id: 'demands',    label: 'Employer Requests', icon: Building2, count: adminStatus?.stats?.total_employer_requests },
+        { id: 'jobs',       label: 'Job Vacancies', icon: Briefcase, count: adminStatus?.stats?.active_vacancies },
       ];
 
   return (
@@ -470,6 +470,7 @@ export default function AdminDashboard({ isOpen, onClose, onContentUpdated, isEd
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-white font-black text-lg leading-tight">
+                    {activeTab === 'cms' && 'WordPress-Style Visual Customizer'}
                     {activeTab === 'candidates' && 'Candidate Directory'}
                     {activeTab === 'demands' && 'Employer Orders'}
                     {activeTab === 'jobs' && 'Vacancy Manager'}
@@ -479,6 +480,7 @@ export default function AdminDashboard({ isOpen, onClose, onContentUpdated, isEd
                   </span>
                 </div>
                 <p className="text-slate-500 text-xs hidden sm:block">
+                  {activeTab === 'cms' && 'Live split-screen website customizer with real-time preview and drag-and-drop layout'}
                   {activeTab === 'candidates' && 'View and manage all registered candidate passports, CVs & trade skills'}
                   {activeTab === 'demands' && 'Track and update employer manpower requests'}
                   {activeTab === 'jobs' && 'Create and manage open job vacancies'}
@@ -536,7 +538,7 @@ export default function AdminDashboard({ isOpen, onClose, onContentUpdated, isEd
           </div>
 
           {/* Content scroll area */}
-          <div className="flex-1 overflow-y-auto admin-scrollbar p-4 sm:p-6 space-y-5">
+          <div className={`flex-1 ${activeTab === 'cms' ? 'overflow-hidden p-0' : 'overflow-y-auto admin-scrollbar p-4 sm:p-6 space-y-5'}`}>
 
             {/* ── Tab: CMS Content Editor ── */}
             {activeTab === 'cms' && (
