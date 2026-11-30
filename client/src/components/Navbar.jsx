@@ -1,9 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { UserPlus, Building2, Menu, X, ChevronRight, Phone, Mail, Globe } from 'lucide-react';
 
-export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, activeTab, setActiveTab }) {
+export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, activeTab, setActiveTab, general }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  const logoUrl = general?.logoUrl || '/logo.jpeg';
+  const siteName = general?.siteName || 'KATHEVAL';
+  const phone = general?.phone || '+91 97336 21111';
+  const whatsappNum = general?.whatsappNumber || '919733621111';
+  const email = general?.supportEmail || general?.email || 'manpower@katheval.al';
+  const tagline = general?.tagline || 'Licensed Global Manpower Agency';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -29,14 +36,14 @@ export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, acti
       <div className="bg-slate-50 text-slate-600 text-[11px] py-2 px-4 border-b border-slate-200">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 font-medium">
-            <Globe className="w-3.5 h-3.5 text-blue-600" /> Katheval SH.P.K. · Licensed Global Manpower Agency · <span className="text-blue-700 font-semibold">katheval.al</span>
+            <Globe className="w-3.5 h-3.5 text-blue-600" /> {siteName} · {tagline} · <span className="text-blue-700 font-semibold">katheval.al</span>
           </span>
           <div className="hidden sm:flex items-center gap-4 text-slate-500 font-medium">
-            <a href="https://wa.me/919733621111" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-blue-600 transition-colors">
-              <Phone className="w-3 h-3 text-blue-600" />+91 97336 21111
+            <a href={`https://wa.me/${whatsappNum}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-blue-600 transition-colors">
+              <Phone className="w-3 h-3 text-blue-600" />{phone}
             </a>
-            <a href="mailto:manpower@katheval.al" className="hidden md:flex items-center gap-1.5 hover:text-blue-600 transition-colors">
-              <Mail className="w-3 h-3 text-blue-600" />manpower@katheval.al
+            <a href={`mailto:${email}`} className="hidden md:flex items-center gap-1.5 hover:text-blue-600 transition-colors">
+              <Mail className="w-3 h-3 text-blue-600" />{email}
             </a>
           </div>
         </div>
@@ -55,18 +62,19 @@ export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, acti
           >
             <div className="bg-white p-1 rounded-xl border border-slate-200 shadow-sm flex items-center justify-center shrink-0">
               <img
-                src="/logo.jpeg"
-                alt="Katheval Logo"
+                src={logoUrl}
+                alt="Logo"
                 className="h-9 sm:h-10 w-auto max-w-[160px] sm:max-w-[200px] object-contain"
                 style={{ maxHeight: '42px' }}
+                onError={e => { e.target.src = '/logo.jpeg'; }}
               />
             </div>
             <div className="hidden lg:block border-l border-slate-200 pl-3">
               <span className="text-base font-black text-slate-900 group-hover:text-blue-700 transition-colors block tracking-tight">
-                KATHEVAL
+                {siteName}
               </span>
               <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block">
-                Human Resources & Supply · katheval.al
+                {tagline} · katheval.al
               </span>
             </div>
           </div>

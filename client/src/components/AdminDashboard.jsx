@@ -4,11 +4,12 @@ import {
   fetchJobs, createJob, updateRequestStatus
 } from '../services/api';
 import PassportCvViewerModal from './PassportCvViewerModal';
+import CmsContentEditor from './CmsContentEditor';
 import {
   KeyRound, Users, Building2, Briefcase, Search, RefreshCw, Eye,
   Plus, X, Lock, LayoutDashboard, ChevronRight, LogOut, Mail, Phone,
   Globe, MapPin, Clock, CheckCircle2, AlertCircle, TrendingUp, Filter,
-  Star, Calendar, Hash, Activity, ShieldCheck, Zap
+  Star, Calendar, Hash, Activity, ShieldCheck, Zap, LayoutTemplate, Sparkles
 } from 'lucide-react';
 
 /* ─── Status badge helper ─────────────────────────────────── */
@@ -46,18 +47,11 @@ const StatCard = ({ label, value, icon: Icon, color, trend }) => (
 );
 
 /* ─── Login Screen ───────────────────────────────────────── */
-const LoginScreen = ({ onLogin, onClose }) => {
-  const [identifier, setIdentifier] = useState('boss@katheval.al');
-  const [pw, setPw] = useState('katheval2026!');
+const LoginScreen = ({ onLogin, onClose, isEditorRoute }) => {
+  const [identifier, setIdentifier] = useState('');
+  const [pw, setPw] = useState('');
   const [err, setErr] = useState('');
   const [loading, setLoading] = useState(false);
-
-  const presets = [
-    { label: 'Boss', id: 'boss@katheval.al', role: 'Executive' },
-    { label: 'Admin', id: 'admin@katheval.al', role: 'System Admin' },
-    { label: 'Recruiter', id: 'recruiter@katheval.al', role: 'HR & Dispatch' },
-    { label: 'Worker', id: 'worker@katheval.al', role: 'Candidate Portal' },
-  ];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -68,10 +62,10 @@ const LoginScreen = ({ onLogin, onClose }) => {
       if (res.success) {
         onLogin(res.user);
       } else {
-        setErr(res.message || 'Invalid username, email, or password.');
+        setErr(res.message || 'Geçersiz kullanıcı adı veya şifre.');
       }
     } catch (e) {
-      setErr('Connection error: ' + e.message);
+      setErr('Bağlantı hatası: ' + e.message);
     } finally {
       setLoading(false);
     }
@@ -83,20 +77,24 @@ const LoginScreen = ({ onLogin, onClose }) => {
       <button
         onClick={onClose}
         className="absolute top-6 right-6 p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-all border border-white/10 flex items-center gap-2 text-xs font-semibold"
-        title="Close Portal Login"
+        title="Girişi Kapat"
       >
         <X className="w-5 h-5" />
-        <span className="hidden sm:inline">Back to site</span>
+        <span className="hidden sm:inline">Siteye Dön</span>
       </button>
 
       <div className="w-full max-w-md relative z-10">
         {/* Logo area */}
         <div className="text-center mb-6">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center mx-auto mb-3 shadow-lg shadow-blue-500/30">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center mx-auto mb-3 shadow-lg shadow-blue-500/30">
             <ShieldCheck className="w-8 h-8 text-white" />
           </div>
-          <h1 className="text-2xl font-black text-white tracking-tight">Katheval Portal Access</h1>
-          <p className="text-slate-400 text-xs mt-1">Multi-user Gateway for Executives, Staff & Workers · <span className="text-blue-400 font-semibold">katheval.al</span></p>
+          <h1 className="text-2xl font-black text-white tracking-tight">
+            {isEditorRoute ? 'Editör Yönetim Paneli' : 'Katheval Yetkili Girişi'}
+          </h1>
+          <p className="text-slate-400 text-xs mt-1">
+            Güvenli kimlik doğrulama &bull; <span className="text-blue-400 font-semibold">katheval.al</span>
+          </p>
         </div>
 
         <div className="admin-card rounded-3xl p-6 sm:p-7 border border-white/10 space-y-5 shadow-2xl">
@@ -106,59 +104,36 @@ const LoginScreen = ({ onLogin, onClose }) => {
             </div>
           )}
 
-          {/* Quick presets */}
-          <div>
-            <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
-              Select User Role Profile:
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {presets.map(p => (
-                <button
-                  key={p.label}
-                  type="button"
-                  onClick={() => { setIdentifier(p.id); setPw('katheval2026!'); }}
-                  className={`px-2.5 py-2 rounded-xl text-xs font-bold border transition-all text-center ${
-                    identifier === p.id
-                      ? 'bg-blue-600/30 text-blue-300 border-blue-500/50 shadow-sm'
-                      : 'bg-white/5 text-slate-400 border-white/10 hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  <span className="block font-bold">{p.label}</span>
-                  <span className="block text-[9px] opacity-70 font-normal">{p.role}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                Username or Work Email
+                Kullanıcı Adı veya E-posta
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   id="admin-username-input"
                   type="text"
-                  placeholder="e.g. boss@katheval.al or worker"
+                  placeholder="örn: editor@katheval.al"
                   value={identifier}
                   onChange={e => setIdentifier(e.target.value)}
                   className="w-full bg-slate-800/60 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 font-mono"
                   required
+                  autoFocus
                 />
               </div>
             </div>
 
             <div>
               <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                Password
+                Şifre
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   id="admin-password-input"
                   type="password"
-                  placeholder="Enter password"
+                  placeholder="••••••••••••"
                   value={pw}
                   onChange={e => setPw(e.target.value)}
                   className="w-full bg-slate-800/60 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 font-mono"
@@ -171,19 +146,18 @@ const LoginScreen = ({ onLogin, onClose }) => {
               id="admin-login-btn"
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-bold text-sm shadow-lg shadow-blue-500/25 transition-all disabled:opacity-60 flex items-center justify-center gap-2 mt-2"
+              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-blue-500/25 transition-all disabled:opacity-60 flex items-center justify-center gap-2 mt-2"
             >
               {loading ? (
-                <><RefreshCw className="w-4 h-4 animate-spin" /> Authenticating...</>
+                <><RefreshCw className="w-4 h-4 animate-spin" /> Doğrulanıyor...</>
               ) : (
-                <><Zap className="w-4 h-4" /> Sign In to Portal</>
+                <><Zap className="w-4 h-4" /> Giriş Yap</>
               )}
             </button>
           </form>
 
-          <div className="pt-2 border-t border-white/5 text-center text-[11px] text-slate-400">
-            <p>Authorized access only &bull; Domain: <span className="text-blue-400 font-mono">katheval.al</span></p>
-            <p className="mt-1 text-slate-500">Default password for demo: <code className="text-blue-300 font-mono">katheval2026!</code></p>
+          <div className="pt-2 border-t border-white/5 text-center text-[11px] text-slate-500">
+            <p>Yalnızca yetkili kullanıcılar erişebilir &bull; SSL Korumalı Bağlantı</p>
           </div>
         </div>
       </div>
@@ -275,10 +249,10 @@ const CandidateCard = ({ c, onView }) => (
 );
 
 /* ─── Main Component ─────────────────────────────────────── */
-export default function AdminDashboard({ isOpen, onClose }) {
+export default function AdminDashboard({ isOpen, onClose, onContentUpdated, isEditorRoute }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
-  const [activeTab, setActiveTab] = useState('candidates');
+  const [activeTab, setActiveTab] = useState(isEditorRoute ? 'cms' : 'candidates');
   const [adminStatus, setAdminStatus] = useState(null);
 
   const [candidates, setCandidates] = useState([]);
@@ -339,9 +313,15 @@ export default function AdminDashboard({ isOpen, onClose }) {
   if (!isAuthenticated) {
     return (
       <LoginScreen
+        isEditorRoute={isEditorRoute}
         onLogin={(user) => {
           setCurrentUser(user);
           setIsAuthenticated(true);
+          if (user?.role === 'Editor') {
+            setActiveTab('cms');
+          } else if (user?.role === 'Worker') {
+            setActiveTab('candidates');
+          }
         }}
         onClose={onClose}
       />
@@ -349,6 +329,7 @@ export default function AdminDashboard({ isOpen, onClose }) {
   }
 
   const roleBadgeColor = {
+    'Editor':        'bg-pink-500/20 text-pink-300 border-pink-500/40',
     'Boss':          'bg-amber-500/20 text-amber-300 border-amber-500/40',
     'Administrator': 'bg-purple-500/20 text-purple-300 border-purple-500/40',
     'Recruiter':     'bg-blue-500/20 text-blue-300 border-blue-500/40',
@@ -356,11 +337,16 @@ export default function AdminDashboard({ isOpen, onClose }) {
     'Staff':         'bg-sky-500/20 text-sky-300 border-sky-500/40'
   }[currentUser?.role || 'Staff'] || 'bg-blue-500/20 text-blue-300 border-blue-500/40';
 
-  const navItems = [
-    { id: 'candidates', label: 'Candidates', icon: Users, count: adminStatus?.stats?.total_candidates },
-    { id: 'demands',    label: 'Employer Orders', icon: Building2, count: adminStatus?.stats?.total_employer_requests },
-    { id: 'jobs',       label: 'Vacancies', icon: Briefcase, count: adminStatus?.stats?.active_vacancies },
-  ];
+  const navItems = currentUser?.role === 'Editor'
+    ? [
+        { id: 'cms', label: 'Site İçerik Editörü', icon: LayoutTemplate }
+      ]
+    : [
+        { id: 'cms',        label: 'Site İçerik Editörü', icon: LayoutTemplate },
+        { id: 'candidates', label: 'Candidates', icon: Users, count: adminStatus?.stats?.total_candidates },
+        { id: 'demands',    label: 'Employer Orders', icon: Building2, count: adminStatus?.stats?.total_employer_requests },
+        { id: 'jobs',       label: 'Vacancies', icon: Briefcase, count: adminStatus?.stats?.active_vacancies },
+      ];
 
   return (
     <>
@@ -552,12 +538,19 @@ export default function AdminDashboard({ isOpen, onClose }) {
           {/* Content scroll area */}
           <div className="flex-1 overflow-y-auto admin-scrollbar p-4 sm:p-6 space-y-5">
 
-            {/* Stats Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-              <StatCard label="Total Candidates" value={adminStatus?.stats?.total_candidates ?? 0} icon={Users} color="bg-blue-500/15 text-blue-400" trend="Active pool" />
-              <StatCard label="Employer Orders" value={adminStatus?.stats?.total_employer_requests ?? 0} icon={Building2} color="bg-emerald-500/15 text-emerald-400" trend="Manpower demand" />
-              <StatCard label="Open Vacancies" value={adminStatus?.stats?.active_vacancies ?? 0} icon={Briefcase} color="bg-violet-500/15 text-violet-400" trend="Live listings" />
-            </div>
+            {/* ── Tab: CMS Content Editor ── */}
+            {activeTab === 'cms' && (
+              <CmsContentEditor onContentUpdated={onContentUpdated} />
+            )}
+
+            {/* Stats Row (Operations Tabs) */}
+            {activeTab !== 'cms' && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                <StatCard label="Total Candidates" value={adminStatus?.stats?.total_candidates ?? 0} icon={Users} color="bg-blue-500/15 text-blue-400" trend="Active pool" />
+                <StatCard label="Employer Orders" value={adminStatus?.stats?.total_employer_requests ?? 0} icon={Building2} color="bg-emerald-500/15 text-emerald-400" trend="Manpower demand" />
+                <StatCard label="Open Vacancies" value={adminStatus?.stats?.active_vacancies ?? 0} icon={Briefcase} color="bg-violet-500/15 text-violet-400" trend="Live listings" />
+              </div>
+            )}
 
             {/* ── Tab: Candidates ── */}
             {activeTab === 'candidates' && (

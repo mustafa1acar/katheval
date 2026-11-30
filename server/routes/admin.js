@@ -44,6 +44,16 @@ const SYSTEM_USERS = [
     role: 'Worker',
     title: 'Registered Workforce Member',
     permissions: ['view_directory']
+  },
+  {
+    id: 'usr-5',
+    username: 'editor',
+    email: 'editor@katheval.al',
+    password: process.env.EDITOR_PASSWORD || 'kathevalEditor2026!',
+    name: 'Site Content & Design Editor',
+    role: 'Editor',
+    title: 'Landing Page & Media Manager',
+    permissions: ['content_edit', 'media_upload']
   }
 ];
 

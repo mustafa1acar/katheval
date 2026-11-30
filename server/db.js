@@ -1,6 +1,7 @@
 const mysql = require('mysql2/promise');
 const fs = require('fs');
 const path = require('path');
+const defaultContent = require('./defaultContent');
 require('dotenv').config();
 
 // Parse database configuration from DATABASE_URL, MYSQL_URL or individual env vars
@@ -186,7 +187,10 @@ const inMemoryStore = {
       is_active: true,
       created_at: new Date().toISOString()
     }
-  ]
+  ],
+  site_content: {
+    main: JSON.parse(JSON.stringify(defaultContent))
+  }
 };
 
 let pool = null;
@@ -328,6 +332,24 @@ async function autoMigrateTables() {
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `);
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS site_content (
+        id VARCHAR(50) PRIMARY KEY,
+        content_json LONGTEXT NOT NULL,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `);
+
+    // Ensure default site_content exists in DB
+    const [contentRows] = await pool.query('SELECT id FROM site_content WHERE id = ?', ['main']);
+    if (!contentRows || contentRows.length === 0) {
+      await pool.query('INSERT INTO site_content (id, content_json) VALUES (?, ?)', [
+        'main',
+        JSON.stringify(defaultContent)
+      ]);
+      console.log('[Database] Seeded initial landing page content in site_content table.');
+    }
 
     // Also execute external schema.sql if exists (for seeds, etc.)
     const schemaCandidatePaths = [

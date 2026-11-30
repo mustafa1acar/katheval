@@ -79,3 +79,11 @@ VALUES
 (3, 'Senior HVAC Technician', 'Engineering', 'Dubai, UAE', 20, '$1,400 - $2,000 / mo', '2 Years Renewable', 'Installation, troubleshooting and repair of central commercial HVAC chillers.', 'HVAC Diploma text details, 3+ years Gulf experience preferred.', 'Accommodation, Medical, Paid Leave, End of Service Gratuity'),
 (4, 'Hotel Staff & Room Attendants', 'Hospitality', 'Oman & Kuwait', 50, '$900 - $1,300 / mo', '2 Years Contract', 'Providing housekeeping, guest service and facility upkeep in luxury resort hotels.', 'Basic English communication, customer-oriented attitude.', 'Free Duty Meals, Housing, Service Charge Share, Transport'),
 (5, 'Warehouse Operations & Forklift Driver', 'Logistics', 'Saudi Arabia', 60, '$1,000 - $1,500 / mo', '2 Years Contract', 'Inventory sorting, pallet management, forklift operation and logistics loading.', 'Forklift license details, physical stamina.', 'Accommodation, Flight allowance, Medical Cover');
+
+-- 4. Site Content & CMS Settings (Dynamic Landing Page for Editor Panel)
+CREATE TABLE IF NOT EXISTS site_content (
+    id VARCHAR(50) PRIMARY KEY,
+    content_json LONGTEXT NOT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+

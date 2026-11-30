@@ -83,3 +83,36 @@ export async function adminLogin(identifier, password) {
   return res.json();
 }
 
+// ─── Site Content CMS (Landing Page Editor) ───────────────────
+export async function fetchSiteContent() {
+  const res = await fetch(`${API_BASE}/content`);
+  return res.json();
+}
+
+export async function updateSiteContent(content) {
+  const res = await fetch(`${API_BASE}/content`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ content })
+  });
+  return res.json();
+}
+
+export async function resetSiteContent() {
+  const res = await fetch(`${API_BASE}/content/reset`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' }
+  });
+  return res.json();
+}
+
+export async function uploadContentImage(fileData, fileName) {
+  const res = await fetch(`${API_BASE}/content/upload`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fileData, fileName })
+  });
+  return res.json();
+}
+
+

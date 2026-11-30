@@ -16,12 +16,14 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Serve static assets (such as logo.jpeg)
 app.use('/assets', express.static(path.join(__dirname, '..')));
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // Register API Routes
 app.use('/api/candidates', require('./routes/candidates'));
 app.use('/api/requests', require('./routes/requests'));
 app.use('/api/jobs', require('./routes/jobs'));
 app.use('/api/admin', require('./routes/admin'));
+app.use('/api/content', require('./routes/content'));
 
 // API Health Check
 app.get('/api/health', (req, res) => {

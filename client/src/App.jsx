@@ -1,21 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import IndustryGrid from './components/IndustryGrid';
 import StatsSection from './components/StatsSection';
 import FeaturesSection from './components/FeaturesSection';
 import JobList from './components/JobList';
+import CtaBannerSection from './components/CtaBannerSection';
+import FaqSection from './components/FaqSection';
 import CandidateModal from './components/CandidateModal';
 import EmployerRequestModal from './components/EmployerRequestModal';
 import AdminDashboard from './components/AdminDashboard';
 import Footer from './components/Footer';
+import { fetchSiteContent } from './services/api';
 
-// WhatsApp phone number (international format, no + or spaces)
-const WHATSAPP_NUMBER = '919733621111';
+// WhatsApp phone number helper
+const DEFAULT_WHATSAPP_NUMBER = '919733621111';
 const WHATSAPP_MESSAGE = 'Hello! I am interested in Katheval manpower services.';
 
-function WhatsAppButton() {
-  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
+function WhatsAppButton({ phone }) {
+  const num = (phone || DEFAULT_WHATSAPP_NUMBER).replace(/[^0-9]/g, '');
+  const url = `https://wa.me/${num}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
   return (
     <a
       href={url}
@@ -56,30 +60,70 @@ export default function App() {
   const [candidateModalOpen, setCandidateModalOpen] = useState(false);
   const [employerModalOpen, setEmployerModalOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [isEditorRoute, setIsEditorRoute] = useState(false);
+  const [siteContent, setSiteContent] = useState(null);
 
-  // Discreet portal trigger via URL hash (#portal or #admin) or keyboard shortcut (Ctrl+Shift+A)
-  React.useEffect(() => {
-    const checkHash = () => {
-      if (window.location.hash === '#portal' || window.location.hash === '#admin') {
+  // Load active CMS content on initial mount
+  useEffect(() => {
+    fetchSiteContent()
+      .then(res => {
+        if (res.success && res.content) {
+          setSiteContent(res.content);
+        }
+      })
+      .catch(err => console.warn('Could not load site content:', err.message));
+  }, []);
+
+  const handleContentUpdated = (newContent) => {
+    setSiteContent(newContent);
+  };
+
+  // Secure entry routes: #editorpanel, /editorpanel or #portal / #admin
+  useEffect(() => {
+    const checkUrlRoute = () => {
+      const hash = (window.location.hash || '').toLowerCase();
+      const pathname = (window.location.pathname || '').toLowerCase();
+
+      if (hash === '#editorpanel' || hash === '#editor' || pathname === '/editorpanel' || pathname.endsWith('/editorpanel')) {
+        setIsEditorRoute(true);
+        setAdminOpen(true);
+      } else if (hash === '#portal' || hash === '#admin') {
+        setIsEditorRoute(false);
         setAdminOpen(true);
       }
     };
-    checkHash();
-    window.addEventListener('hashchange', checkHash);
+
+    checkUrlRoute();
+    window.addEventListener('hashchange', checkUrlRoute);
+    window.addEventListener('popstate', checkUrlRoute);
 
     const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
         e.preventDefault();
+        setIsEditorRoute(true);
+        setAdminOpen(prev => !prev);
+      } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        setIsEditorRoute(false);
         setAdminOpen(prev => !prev);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      window.removeEventListener('hashchange', checkHash);
+      window.removeEventListener('hashchange', checkUrlRoute);
+      window.removeEventListener('popstate', checkUrlRoute);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
+
+  const handleCloseAdmin = () => {
+    setAdminOpen(false);
+    // Clear hash if it was editorpanel or admin to keep URL clean and secure
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname || '/');
+    }
+  };
 
   const [selectedProfessionForApp, setSelectedProfessionForApp] = useState('');
   const [selectedIndustryForRequest, setSelectedIndustryForRequest] = useState('');
@@ -94,6 +138,61 @@ export default function App() {
     setCandidateModalOpen(true);
   };
 
+  // Dynamic WordPress-style section renderer based on custom order and toggle status
+  const renderDynamicSection = (sec) => {
+    if (!sec || sec.enabled === false) return null;
+
+    switch (sec.type) {
+      case 'hero':
+        return (
+          <Hero
+            key={sec.id}
+            onOpenCandidateModal={() => { setSelectedProfessionForApp(''); setCandidateModalOpen(true); }}
+            onOpenEmployerModal={() => setEmployerModalOpen(true)}
+            content={siteContent?.hero}
+            stats={siteContent?.stats}
+          />
+        );
+      case 'stats':
+        return <StatsSection key={sec.id} stats={siteContent?.stats} />;
+      case 'jobs':
+        return <JobList key={sec.id} onApplyJob={handleApplyJob} />;
+      case 'industries':
+        return (
+          <IndustryGrid
+            key={sec.id}
+            onSelectIndustry={handleSelectIndustry}
+            content={siteContent?.industries}
+          />
+        );
+      case 'features':
+        return <FeaturesSection key={sec.id} content={siteContent?.features} />;
+      case 'cta_banner':
+        return (
+          <CtaBannerSection
+            key={sec.id}
+            config={sec}
+            onOpenEmployerModal={() => setEmployerModalOpen(true)}
+            onOpenCandidateModal={() => { setSelectedProfessionForApp(''); setCandidateModalOpen(true); }}
+          />
+        );
+      case 'faq':
+        return <FaqSection key={sec.id} config={sec} />;
+      default:
+        return null;
+    }
+  };
+
+  const sectionsToRender = siteContent?.layout?.sections && siteContent.layout.sections.length > 0
+    ? siteContent.layout.sections
+    : [
+        { id: 'hero', type: 'hero', enabled: true },
+        { id: 'stats', type: 'stats', enabled: true },
+        { id: 'jobs', type: 'jobs', enabled: true },
+        { id: 'industries', type: 'industries', enabled: true },
+        { id: 'features', type: 'features', enabled: true }
+      ];
+
   return (
     <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans selection:bg-blue-600 selection:text-white">
 
@@ -101,23 +200,17 @@ export default function App() {
       <Navbar
         onOpenCandidateModal={() => { setSelectedProfessionForApp(''); setCandidateModalOpen(true); }}
         onOpenEmployerModal={() => { setSelectedIndustryForRequest(''); setEmployerModalOpen(true); }}
-        onOpenAdminModal={() => setAdminOpen(true)}
+        onOpenAdminModal={() => { setIsEditorRoute(true); setAdminOpen(true); }}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
+        general={siteContent?.general}
       />
 
       {/* Pages */}
       <main className="flex-grow">
         {activeTab === 'home' && (
           <>
-            <Hero
-              onOpenCandidateModal={() => { setSelectedProfessionForApp(''); setCandidateModalOpen(true); }}
-              onOpenEmployerModal={() => setEmployerModalOpen(true)}
-            />
-            <StatsSection />
-            <JobList onApplyJob={handleApplyJob} />
-            <IndustryGrid onSelectIndustry={handleSelectIndustry} />
-            <FeaturesSection />
+            {sectionsToRender.map(sec => renderDynamicSection(sec))}
           </>
         )}
 
@@ -129,15 +222,18 @@ export default function App() {
 
         {activeTab === 'industries' && (
           <div className="pt-8">
-            <IndustryGrid onSelectIndustry={handleSelectIndustry} />
-            <FeaturesSection />
+            <IndustryGrid
+              onSelectIndustry={handleSelectIndustry}
+              content={siteContent?.industries}
+            />
+            <FeaturesSection content={siteContent?.features} />
           </div>
         )}
 
         {activeTab === 'about' && (
           <div className="pt-8">
-            <FeaturesSection />
-            <StatsSection />
+            <FeaturesSection content={siteContent?.features} />
+            <StatsSection stats={siteContent?.stats} />
           </div>
         )}
       </main>
@@ -146,11 +242,11 @@ export default function App() {
       <Footer
         onOpenCandidateModal={() => setCandidateModalOpen(true)}
         onOpenEmployerModal={() => setEmployerModalOpen(true)}
-        onOpenAdminModal={() => setAdminOpen(true)}
+        general={siteContent?.general}
       />
 
       {/* WhatsApp Sticky Button */}
-      <WhatsAppButton />
+      <WhatsAppButton phone={siteContent?.general?.whatsappNumber} />
 
       {/* Modals */}
       <CandidateModal
@@ -165,10 +261,12 @@ export default function App() {
         defaultIndustry={selectedIndustryForRequest}
       />
 
-      {/* Admin — full-screen overlay */}
+      {/* Admin & CMS Dashboard — full-screen overlay */}
       <AdminDashboard
         isOpen={adminOpen}
-        onClose={() => setAdminOpen(false)}
+        onClose={handleCloseAdmin}
+        onContentUpdated={handleContentUpdated}
+        isEditorRoute={isEditorRoute}
       />
 
     </div>

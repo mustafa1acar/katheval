@@ -76,7 +76,38 @@ const industries = [
   },
 ];
 
-export default function IndustryGrid({ onSelectIndustry }) {
+export default function IndustryGrid({ onSelectIndustry, content }) {
+  const badge = content?.badge || 'Labor Sectors';
+  const headline = content?.headline || 'Specialized Trades & Workforce';
+  const subtitle = content?.subtitle || 'Click any sector to request workers';
+
+  const defaultIcons = [HardHat, Flame, Hotel, Truck, Stethoscope, Wrench, Sprout, Building];
+  const defaultStyles = [
+    { iconBg: 'bg-amber-50 text-amber-700 border-amber-200', hover: 'hover:border-amber-400 hover:shadow-amber-100' },
+    { iconBg: 'bg-blue-50 text-blue-700 border-blue-200', hover: 'hover:border-blue-400 hover:shadow-blue-100' },
+    { iconBg: 'bg-emerald-50 text-emerald-700 border-emerald-200', hover: 'hover:border-emerald-400 hover:shadow-emerald-100' },
+    { iconBg: 'bg-indigo-50 text-indigo-700 border-indigo-200', hover: 'hover:border-indigo-400 hover:shadow-indigo-100' },
+    { iconBg: 'bg-rose-50 text-rose-700 border-rose-200', hover: 'hover:border-rose-400 hover:shadow-rose-100' },
+    { iconBg: 'bg-sky-50 text-sky-700 border-sky-200', hover: 'hover:border-sky-400 hover:shadow-sky-100' },
+    { iconBg: 'bg-green-50 text-green-700 border-green-200', hover: 'hover:border-green-400 hover:shadow-green-100' },
+    { iconBg: 'bg-slate-100 text-slate-700 border-slate-300', hover: 'hover:border-slate-400 hover:shadow-slate-100' },
+  ];
+
+  const items = (content?.sectors && content.sectors.length > 0)
+    ? content.sectors.map((sec, idx) => {
+        const style = defaultStyles[idx % defaultStyles.length];
+        return {
+          id: sec.id || `sec_${idx}`,
+          name: sec.name,
+          count: sec.count,
+          roles: sec.roles,
+          icon: defaultIcons[idx % defaultIcons.length],
+          iconBg: style.iconBg,
+          hover: style.hover
+        };
+      })
+    : industries;
+
   return (
     <section className="py-16 sm:py-20 bg-white border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -84,22 +115,22 @@ export default function IndustryGrid({ onSelectIndustry }) {
         {/* Header */}
         <div className="text-center mb-12">
           <span className="inline-block text-xs uppercase tracking-widest font-bold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-full mb-4">
-            Labor Sectors
+            {badge}
           </span>
           <h2 className="text-3xl sm:text-4xl font-black text-slate-900">
-            8 Specialized Trades
+            {headline}
           </h2>
-          <p className="text-slate-500 text-sm mt-2">Click any sector to request workers</p>
+          <p className="text-slate-500 text-sm mt-2">{subtitle}</p>
         </div>
 
         {/* Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {industries.map((ind) => {
+          {items.map((ind, i) => {
             const Icon = ind.icon;
             return (
               <div
-                key={ind.id}
-                id={`industry-${ind.id}`}
+                key={ind.id || i}
+                id={`industry-${ind.id || i}`}
                 onClick={() => onSelectIndustry(ind.name)}
                 className={`bg-white rounded-2xl p-5 border border-slate-200 cursor-pointer flex flex-col gap-4 hover:shadow-lg transition-all group ${ind.hover}`}
               >
