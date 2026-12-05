@@ -126,4 +126,79 @@ router.put('/:id/status', async (req, res) => {
   }
 });
 
+// POST /api/requests/:id/publish - Approve an employer request and publish to Active Recruitment Openings
+router.post('/:id/publish', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const isConnected = db.getIsConnected();
+
+    let requestRow = null;
+    if (isConnected) {
+      const rows = await db.query('SELECT * FROM employer_requests WHERE id = ?', [id]);
+      requestRow = rows && rows[0];
+    } else {
+      requestRow = db.inMemoryStore.employer_requests.find(r => r.id.toString() === id);
+    }
+
+    if (!requestRow) {
+      return res.status(404).json({ success: false, message: 'Employer request not found' });
+    }
+
+    // Map industry to one of JobList categories if possible
+    const allowedCategories = ['Construction', 'Oil & Gas', 'Engineering', 'Hospitality', 'Logistics'];
+    const rawInd = (requestRow.industry || '').toLowerCase();
+    let category = 'Construction';
+    if (rawInd.includes('oil') || rawInd.includes('gas') || rawInd.includes('weld')) category = 'Oil & Gas';
+    else if (rawInd.includes('eng') || rawInd.includes('mep') || rawInd.includes('electr')) category = 'Engineering';
+    else if (rawInd.includes('hosp') || rawInd.includes('hotel') || rawInd.includes('cater')) category = 'Hospitality';
+    else if (rawInd.includes('log') || rawInd.includes('ware')) category = 'Logistics';
+    else if (allowedCategories.includes(requestRow.industry)) category = requestRow.industry;
+
+    const title = requestRow.required_profession;
+    const location = requestRow.work_location || 'International';
+    const vacancies = parseInt(requestRow.workers_count || 1, 10);
+    const salary_range = requestRow.salary_offered || 'Competitive Package';
+    const contract_period = requestRow.duration || '2 Years Contract';
+    const description = requestRow.requirements_description || `${requestRow.company_name} — ${title} position.`;
+
+    if (isConnected) {
+      const result = await db.query(
+        `INSERT INTO jobs (title, category, location, vacancies, salary_range, contract_period, description, requirements, benefits, is_active)
+         VALUES (?, ?, ?, ?, ?, ?, ?, '', 'Housing, Medical, Transport', TRUE)`,
+        [title, category, location, vacancies, salary_range, contract_period, description]
+      );
+      await db.query('UPDATE employer_requests SET status = ? WHERE id = ?', ['In Progress', id]);
+      return res.status(201).json({
+        success: true,
+        message: 'Approved and published to Active Recruitment Openings!',
+        jobId: result.insertId
+      });
+    } else {
+      const newJob = {
+        id: Date.now(),
+        title,
+        category,
+        location,
+        vacancies,
+        salary_range,
+        contract_period,
+        description,
+        requirements: '',
+        benefits: 'Housing, Medical, Transport',
+        is_active: true,
+        created_at: new Date().toISOString()
+      };
+      db.inMemoryStore.jobs.unshift(newJob);
+      requestRow.status = 'In Progress';
+      return res.status(201).json({
+        success: true,
+        message: 'Approved and published to Active Recruitment Openings!',
+        jobId: newJob.id
+      });
+    }
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Error publishing request: ' + err.message });
+  }
+});
+
 module.exports = router;

@@ -62,6 +62,7 @@ export default function App() {
   const [adminOpen, setAdminOpen] = useState(false);
   const [isEditorRoute, setIsEditorRoute] = useState(false);
   const [siteContent, setSiteContent] = useState(null);
+  const [jobsRefreshKey, setJobsRefreshKey] = useState(0);
 
   // Load active CMS content on initial mount
   useEffect(() => {
@@ -156,7 +157,7 @@ export default function App() {
       case 'stats':
         return <StatsSection key={sec.id} stats={siteContent?.stats} />;
       case 'jobs':
-        return <JobList key={sec.id} onApplyJob={handleApplyJob} />;
+        return <JobList key={sec.id} onApplyJob={handleApplyJob} refreshKey={jobsRefreshKey} />;
       case 'industries':
         return (
           <IndustryGrid
@@ -216,7 +217,7 @@ export default function App() {
 
         {activeTab === 'jobs' && (
           <div className="pt-2">
-            <JobList onApplyJob={handleApplyJob} />
+            <JobList onApplyJob={handleApplyJob} refreshKey={jobsRefreshKey} />
           </div>
         )}
 
@@ -266,6 +267,7 @@ export default function App() {
         isOpen={adminOpen}
         onClose={handleCloseAdmin}
         onContentUpdated={handleContentUpdated}
+        onJobsUpdated={() => setJobsRefreshKey(k => k + 1)}
         isEditorRoute={isEditorRoute}
       />
 

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { fetchJobs } from '../services/api';
 import { MapPin, DollarSign, Calendar, Users, Briefcase, Search, ArrowRight, AlertCircle } from 'lucide-react';
 
-export default function JobList({ onApplyJob }) {
+export default function JobList({ onApplyJob, refreshKey = 0 }) {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -12,7 +12,7 @@ export default function JobList({ onApplyJob }) {
 
   useEffect(() => {
     loadJobs();
-  }, [selectedCategory, searchQuery]);
+  }, [selectedCategory, searchQuery, refreshKey]);
 
   async function loadJobs() {
     setLoading(true);

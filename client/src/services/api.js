@@ -52,8 +52,10 @@ export async function updateRequestStatus(id, status) {
   return res.json();
 }
 
-export async function fetchJobs(category = 'All', search = '') {
-  const query = new URLSearchParams({ category, search }).toString();
+export async function fetchJobs(category = 'All', search = '', includeAll = false) {
+  const params = { category, search };
+  if (includeAll) params.include_all = 'true';
+  const query = new URLSearchParams(params).toString();
   const res = await fetch(`${API_BASE}/jobs?${query}`);
   return res.json();
 }
@@ -63,6 +65,38 @@ export async function createJob(data) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
+  });
+  return res.json();
+}
+
+export async function updateJob(id, data) {
+  const res = await fetch(`${API_BASE}/jobs/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  return res.json();
+}
+
+export async function updateJobStatus(id, is_active) {
+  const res = await fetch(`${API_BASE}/jobs/${id}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ is_active })
+  });
+  return res.json();
+}
+
+export async function deleteJob(id) {
+  const res = await fetch(`${API_BASE}/jobs/${id}`, {
+    method: 'DELETE'
+  });
+  return res.json();
+}
+
+export async function publishRequestAsJob(id) {
+  const res = await fetch(`${API_BASE}/requests/${id}/publish`, {
+    method: 'POST'
   });
   return res.json();
 }

@@ -1,15 +1,17 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   fetchAdminStatus, adminLogin, fetchCandidates, fetchEmployerRequests,
-  fetchJobs, createJob, updateRequestStatus
+  fetchJobs, createJob, updateJob, updateJobStatus, deleteJob,
+  updateRequestStatus, publishRequestAsJob
 } from '../services/api';
 import PassportCvViewerModal from './PassportCvViewerModal';
 import CmsContentEditor from './CmsContentEditor';
 import {
-  KeyRound, Users, Building2, Briefcase, Search, RefreshCw, Eye,
+  KeyRound, Users, Building2, Briefcase, Search, RefreshCw, Eye, EyeOff,
   Plus, X, Lock, LayoutDashboard, ChevronRight, LogOut, Mail, Phone,
   Globe, MapPin, Clock, CheckCircle2, AlertCircle, TrendingUp, Filter,
-  Star, Calendar, Hash, Activity, ShieldCheck, Zap, LayoutTemplate, Sparkles
+  Star, Calendar, Hash, Activity, ShieldCheck, Zap, LayoutTemplate, Sparkles,
+  Trash2, Pencil
 } from 'lucide-react';
 
 /* ─── Status badge helper ─────────────────────────────────── */
@@ -249,7 +251,7 @@ const CandidateCard = ({ c, onView }) => (
 );
 
 /* ─── Main Component ─────────────────────────────────────── */
-export default function AdminDashboard({ isOpen, onClose, onContentUpdated, isEditorRoute }) {
+export default function AdminDashboard({ isOpen, onClose, onContentUpdated, onJobsUpdated, isEditorRoute }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [activeTab, setActiveTab] = useState(isEditorRoute ? 'cms' : 'candidates');
@@ -265,12 +267,15 @@ export default function AdminDashboard({ isOpen, onClose, onContentUpdated, isEd
   const [loading, setLoading] = useState(false);
 
   const [showAddJobModal, setShowAddJobModal] = useState(false);
-  const [newJobData, setNewJobData] = useState({
+  const [editingJobId, setEditingJobId] = useState(null);
+  const [publishingReqId, setPublishingReqId] = useState(null);
+  const emptyJobForm = {
     title: '', category: 'Construction', location: 'Qatar / UAE',
     vacancies: '20', salary_range: '$1,200 - $1,600 / mo',
     contract_period: '2 Years Contract', description: '', requirements: '',
-    benefits: 'Housing, Medical, Transport, Flight'
-  });
+    benefits: 'Housing, Medical, Transport, Flight', is_active: true
+  };
+  const [newJobData, setNewJobData] = useState(emptyJobForm);
 
   const loadData = useCallback(async () => {
     if (!isAuthenticated) return;
@@ -286,7 +291,7 @@ export default function AdminDashboard({ isOpen, onClose, onContentUpdated, isEd
         const r = await fetchEmployerRequests();
         if (r.success) setRequests(r.data);
       } else if (activeTab === 'jobs') {
-        const r = await fetchJobs();
+        const r = await fetchJobs('All', '', true);
         if (r.success) setJobs(r.data);
       }
     } catch (e) { console.error(e); }
@@ -298,9 +303,75 @@ export default function AdminDashboard({ isOpen, onClose, onContentUpdated, isEd
   const handleCreateJobSubmit = async (e) => {
     e.preventDefault();
     try {
-      const r = await createJob(newJobData);
-      if (r.success) { setShowAddJobModal(false); loadData(); }
-    } catch (e) { alert('Error creating vacancy: ' + e.message); }
+      const r = editingJobId
+        ? await updateJob(editingJobId, newJobData)
+        : await createJob(newJobData);
+      if (r.success) {
+        setShowAddJobModal(false);
+        setEditingJobId(null);
+        setNewJobData(emptyJobForm);
+        loadData();
+        if (onJobsUpdated) onJobsUpdated();
+      } else {
+        alert(r.message || 'Failed to save vacancy.');
+      }
+    } catch (e) { alert('Error saving vacancy: ' + e.message); }
+  };
+
+  const handleEditJob = (job) => {
+    setEditingJobId(job.id);
+    setNewJobData({
+      title: job.title || '',
+      category: job.category || 'Construction',
+      location: job.location || '',
+      vacancies: String(job.vacancies || 1),
+      salary_range: job.salary_range || '',
+      contract_period: job.contract_period || '',
+      description: job.description || '',
+      requirements: job.requirements || '',
+      benefits: job.benefits || '',
+      is_active: Boolean(job.is_active)
+    });
+    setShowAddJobModal(true);
+  };
+
+  const handleToggleJobStatus = async (job) => {
+    try {
+      const r = await updateJobStatus(job.id, !job.is_active);
+      if (r.success) {
+        loadData();
+        if (onJobsUpdated) onJobsUpdated();
+      }
+    } catch (e) { alert('Error updating status: ' + e.message); }
+  };
+
+  const handleDeleteJob = async (job) => {
+    if (!window.confirm(`Delete "${job.title}" permanently?`)) return;
+    try {
+      const r = await deleteJob(job.id);
+      if (r.success) {
+        loadData();
+        if (onJobsUpdated) onJobsUpdated();
+      }
+    } catch (e) { alert('Error deleting job: ' + e.message); }
+  };
+
+  const handlePublishRequest = async (reqItem) => {
+    setPublishingReqId(reqItem.id);
+    try {
+      const r = await publishRequestAsJob(reqItem.id);
+      if (r.success) {
+        loadData();
+        if (onJobsUpdated) onJobsUpdated();
+        alert(`"${reqItem.required_profession}" approved and published to Active Recruitment Openings!`);
+      } else {
+        alert(r.message || 'Failed to publish request.');
+      }
+    } catch (e) {
+      alert('Error publishing request: ' + e.message);
+    } finally {
+      setPublishingReqId(null);
+    }
   };
 
   const handleUpdateRequestStatus = async (id, newStatus) => {
@@ -643,18 +714,18 @@ export default function AdminDashboard({ isOpen, onClose, onContentUpdated, isEd
                   <table className="w-full text-left">
                     <thead>
                       <tr className="border-b border-white/8">
-                        {['Code', 'Company', 'Contact', 'Trade Required', 'Workers', 'Location', 'Status'].map(h => (
+                        {['Code', 'Company', 'Contact', 'Trade Required', 'Workers', 'Location', 'Status', 'Action'].map(h => (
                           <th key={h} className="px-4 py-3 text-[10px] uppercase tracking-widest font-bold text-slate-500">{h}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
                       {loading ? (
-                        <tr><td colSpan={7} className="px-4 py-12 text-center text-slate-500 text-sm">
+                        <tr><td colSpan={8} className="px-4 py-12 text-center text-slate-500 text-sm">
                           <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2" /> Loading...
                         </td></tr>
                       ) : requests.length === 0 ? (
-                        <tr><td colSpan={7} className="px-4 py-12 text-center text-slate-500 text-sm">No employer requests yet.</td></tr>
+                        <tr><td colSpan={8} className="px-4 py-12 text-center text-slate-500 text-sm">No employer requests yet.</td></tr>
                       ) : requests.map(r => (
                         <tr key={r.id} className="border-b border-white/5 hover:bg-white/3 transition-colors">
                           <td className="px-4 py-3.5 font-mono text-xs font-bold text-blue-400">{r.request_code}</td>
@@ -684,6 +755,18 @@ export default function AdminDashboard({ isOpen, onClose, onContentUpdated, isEd
                               <option value="Closed">Closed</option>
                             </select>
                           </td>
+                          <td className="px-4 py-3.5">
+                            <button
+                              type="button"
+                              disabled={publishingReqId === r.id}
+                              onClick={() => handlePublishRequest(r)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition-all disabled:opacity-50 whitespace-nowrap"
+                              title="Approve and publish to Active Recruitment Openings"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>{publishingReqId === r.id ? 'Publishing...' : 'Approve & Publish'}</span>
+                            </button>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -707,8 +790,7 @@ export default function AdminDashboard({ isOpen, onClose, onContentUpdated, isEd
                         <span className="flex items-center gap-1"><Users className="w-3 h-3" />{r.workers_count} workers</span>
                         <span className="flex items-center gap-1 col-span-2"><MapPin className="w-3 h-3" />{r.work_location}</span>
                       </div>
-                      <div className="pt-2 border-t border-white/8 flex items-center justify-between">
-                        <span className="text-xs text-slate-500">Update Status:</span>
+                      <div className="pt-2 border-t border-white/8 flex items-center justify-between gap-2 flex-wrap">
                         <select
                           value={r.status}
                           onChange={e => handleUpdateRequestStatus(r.id, e.target.value)}
@@ -719,6 +801,15 @@ export default function AdminDashboard({ isOpen, onClose, onContentUpdated, isEd
                           <option value="Fulfilled">Fulfilled</option>
                           <option value="Closed">Closed</option>
                         </select>
+                        <button
+                          type="button"
+                          disabled={publishingReqId === r.id}
+                          onClick={() => handlePublishRequest(r)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition-all disabled:opacity-50"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>{publishingReqId === r.id ? 'Publishing...' : 'Approve & Publish'}</span>
+                        </button>
                       </div>
                     </div>
                   ))}
@@ -730,10 +821,17 @@ export default function AdminDashboard({ isOpen, onClose, onContentUpdated, isEd
             {activeTab === 'jobs' && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <p className="text-sm text-slate-400">{jobs.length} open vacancy listing{jobs.length !== 1 ? 's' : ''}</p>
+                  <p className="text-sm text-slate-400">
+                    {jobs.length} total opening{jobs.length !== 1 ? 's' : ''} ·{' '}
+                    <span className="text-emerald-400 font-semibold">{jobs.filter(j => j.is_active).length} published on homepage</span>
+                  </p>
                   <button
                     id="add-vacancy-btn"
-                    onClick={() => setShowAddJobModal(true)}
+                    onClick={() => {
+                      setEditingJobId(null);
+                      setNewJobData(emptyJobForm);
+                      setShowAddJobModal(true);
+                    }}
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-lg shadow-blue-500/20 transition-all"
                   >
                     <Plus className="w-4 h-4" /> Add Vacancy
@@ -744,29 +842,73 @@ export default function AdminDashboard({ isOpen, onClose, onContentUpdated, isEd
                   <div className="text-center py-10 text-slate-500"><RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2" /></div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                    {jobs.map(j => (
-                      <div key={j.id} className="admin-card rounded-2xl p-5 border border-white/8 space-y-3 hover:border-white/15 transition-all">
-                        <div className="flex items-start justify-between">
-                          <span className="text-[10px] uppercase tracking-widest font-bold px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-400 border border-blue-500/20">
-                            {j.category}
-                          </span>
-                          <span className="text-xs font-black text-emerald-400 flex items-center gap-1">
-                            <Users className="w-3.5 h-3.5" /> {j.vacancies} Positions
-                          </span>
-                        </div>
-                        <h3 className="font-bold text-white">{j.title}</h3>
-                        <div className="space-y-1.5 text-xs text-slate-400">
-                          <p className="flex items-center gap-1.5"><MapPin className="w-3 h-3" />{j.location}</p>
-                          <p className="flex items-center gap-1.5"><Star className="w-3 h-3 text-amber-400" />{j.salary_range}</p>
-                          {j.contract_period && <p className="flex items-center gap-1.5"><Calendar className="w-3 h-3" />{j.contract_period}</p>}
-                        </div>
-                        {j.benefits && (
-                          <div className="pt-2 border-t border-white/8">
-                            <p className="text-[11px] text-slate-500">Benefits: <span className="text-slate-300">{j.benefits}</span></p>
+                    {jobs.map(j => {
+                      const isLive = Boolean(j.is_active);
+                      return (
+                        <div key={j.id} className={`admin-card rounded-2xl p-5 border space-y-3 transition-all flex flex-col justify-between ${
+                          isLive ? 'border-emerald-500/25 hover:border-emerald-500/40' : 'border-white/8 opacity-80 hover:border-white/20'
+                        }`}>
+                          <div className="space-y-3">
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="text-[10px] uppercase tracking-widest font-bold px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-400 border border-blue-500/20">
+                                {j.category}
+                              </span>
+                              <span className={`text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full border flex items-center gap-1 ${
+                                isLive
+                                  ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                                  : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                              }`}>
+                                {isLive ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                                {isLive ? 'Published' : 'Pending / Hidden'}
+                              </span>
+                            </div>
+                            <h3 className="font-bold text-white">{j.title}</h3>
+                            <div className="space-y-1.5 text-xs text-slate-400">
+                              <p className="flex items-center gap-1.5"><MapPin className="w-3 h-3" />{j.location}</p>
+                              <p className="flex items-center gap-1.5"><Users className="w-3 h-3 text-emerald-400" />{j.vacancies} Positions</p>
+                              {j.salary_range && <p className="flex items-center gap-1.5"><Star className="w-3 h-3 text-amber-400" />{j.salary_range}</p>}
+                              {j.contract_period && <p className="flex items-center gap-1.5"><Calendar className="w-3 h-3" />{j.contract_period}</p>}
+                            </div>
+                            {j.benefits && (
+                              <div className="pt-2 border-t border-white/8">
+                                <p className="text-[11px] text-slate-500">Benefits: <span className="text-slate-300">{j.benefits}</span></p>
+                              </div>
+                            )}
                           </div>
-                        )}
-                      </div>
-                    ))}
+
+                          <div className="pt-3 border-t border-white/8 flex items-center justify-between gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleJobStatus(j)}
+                              className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
+                                isLive
+                                  ? 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border-amber-500/30'
+                                  : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border-emerald-500/40'
+                              }`}
+                            >
+                              {isLive ? <EyeOff className="w-3.5 h-3.5" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                              <span>{isLive ? 'Hide from Site' : 'Approve & Publish'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleEditJob(j)}
+                              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-slate-300 border border-white/10"
+                              title="Edit Opening"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteJob(j)}
+                              className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20"
+                              title="Delete Opening"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -790,8 +932,16 @@ export default function AdminDashboard({ isOpen, onClose, onContentUpdated, isEd
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(8px)' }}>
           <div className="w-full max-w-lg rounded-3xl p-6 border border-white/10 space-y-4" style={{ background: '#111827' }}>
             <div className="flex items-center justify-between">
-              <h4 className="text-lg font-black text-white">New Job Opening</h4>
-              <button onClick={() => setShowAddJobModal(false)} className="text-slate-500 hover:text-white">
+              <h4 className="text-lg font-black text-white">
+                {editingJobId ? 'Edit Job Opening' : 'New Job Opening'}
+              </h4>
+              <button
+                onClick={() => {
+                  setShowAddJobModal(false);
+                  setEditingJobId(null);
+                }}
+                className="text-slate-500 hover:text-white"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -843,14 +993,25 @@ export default function AdminDashboard({ isOpen, onClose, onContentUpdated, isEd
                   onChange={e => setNewJobData({ ...newJobData, description: e.target.value })}
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 resize-none" />
               </div>
+              <label className="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={Boolean(newJobData.is_active)}
+                  onChange={e => setNewJobData({ ...newJobData, is_active: e.target.checked })}
+                  className="w-4 h-4 rounded border-white/20 bg-white/5 text-blue-600 focus:ring-blue-500"
+                />
+                <span className="text-xs font-semibold text-slate-300">
+                  Approve & Publish immediately to Active Recruitment Openings
+                </span>
+              </label>
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setShowAddJobModal(false)}
+                <button type="button" onClick={() => { setShowAddJobModal(false); setEditingJobId(null); }}
                   className="px-4 py-2 rounded-xl bg-white/5 text-slate-400 hover:text-white border border-white/10 text-sm">
                   Cancel
                 </button>
                 <button type="submit"
                   className="px-6 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-lg shadow-blue-500/20">
-                  Create Vacancy
+                  {editingJobId ? 'Save Changes' : 'Create Vacancy'}
                 </button>
               </div>
             </form>
