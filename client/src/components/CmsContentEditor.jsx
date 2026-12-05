@@ -144,7 +144,7 @@ export default function CmsContentEditor({ onContentUpdated }) {
       { id: "hero", type: "hero", name: "Hero / Main Banner", enabled: true, bgStyle: "gradient" },
       { id: "stats", type: "stats", name: "Key Statistics", enabled: true, bgStyle: "white" },
       { id: "jobs", type: "jobs", name: "Job Openings Showcase", enabled: true, bgStyle: "white" },
-      { id: "industries", type: "industries", name: "Labor Sectors", enabled: true, bgStyle: "white" },
+      { id: "industries", type: "industries", name: "Job Sectors", enabled: true, bgStyle: "white" },
       { id: "features", type: "features", name: "Why Katheval Features", enabled: true, bgStyle: "slate" },
       { id: "cta_banner", type: "cta_banner", name: "Call to Action Banner", enabled: true, bgStyle: "blue", title: "Need Verified Manpower for Your Global Project?", subtitle: "Rapid 14-day mobilization, trade-tested personnel, and full consular clearance.", buttonText: "Request Manpower Now", action: "employer" },
       { id: "faq", type: "faq", name: "FAQ Knowledge Base", enabled: true, bgStyle: "white", title: "Frequently Asked Questions", subtitle: "Everything you need to know about manpower deployment and candidate visas.", items: [{ q: "How are candidate trades verified?", a: "Every worker undergoes rigorous trade testing at authorized vocational testing facilities before deployment." }] }
@@ -226,7 +226,7 @@ export default function CmsContentEditor({ onContentUpdated }) {
     { id: 'contact', label: 'Header & Contact Details', icon: Phone, desc: 'Phone, WhatsApp, support email, address' },
     { id: 'stats', label: 'Key Statistics', icon: BarChart3, desc: 'Numerical counters and milestone labels' },
     { id: 'features', label: 'Why Katheval (Features)', icon: Layers, desc: 'Enterprise reliability highlights and badges' },
-    { id: 'industries', label: 'Labor Sectors & Trades', icon: Sliders, desc: 'Manage industry cards, counts, and job roles' },
+    { id: 'industries', label: 'Job Sectors & Trades', icon: Sliders, desc: 'Manage industry cards, counts, and job roles' },
     { id: 'cta', label: 'CTA Banner Block', icon: ArrowUpRight, desc: 'Configure call-to-action banner text & button' },
     { id: 'faq', label: 'FAQ Accordion Block', icon: HelpCircle, desc: 'Manage frequently asked questions & answers' },
   ];
@@ -888,13 +888,13 @@ export default function CmsContentEditor({ onContentUpdated }) {
               </div>
             )}
 
-            {/* 7. LABOR SECTORS */}
+            {/* 7. JOB SECTORS */}
             {activePanel === 'industries' && (
               <div className="space-y-4">
                 <div className="border-b border-white/10 pb-3 flex items-center justify-between">
                   <div>
                     <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
-                      <Sliders className="w-4 h-4 text-amber-400" /> Labor Sectors & Trades
+                      <Sliders className="w-4 h-4 text-amber-400" /> Job Sectors & Trades
                     </h3>
                     <p className="text-[11px] text-slate-400 mt-1">Primary industries supplied with manpower.</p>
                   </div>

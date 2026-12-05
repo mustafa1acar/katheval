@@ -1,7 +1,7 @@
 // Default landing page content and settings for Katheval Manpower Platform
 module.exports = {
   general: {
-    siteName: "Katheval Manpower Supply",
+    siteName: "Katheval Solutions",
     tagline: "People Beyond Borders",
     logoUrl: "/logo.jpeg",
     phone: "+91 97336 21111",
@@ -9,7 +9,7 @@ module.exports = {
     email: "operations@katheval.al",
     supportEmail: "manpower@katheval.al",
     address: "Tirana, Albania & Global Dispatch Offices",
-    copyrightText: "© 2026 Katheval Manpower Supply (katheval.al). All rights reserved."
+    copyrightText: "© 2026 Katheval Solutions (katheval.al). All rights reserved."
   },
   hero: {
     badge: "Licensed International Recruitment Agency",
@@ -52,7 +52,7 @@ module.exports = {
       },
       {
         title: "ISO Compliant",
-        desc: "Fully aligned with international labor standards and GCC guidelines.",
+        desc: "Fully aligned with international workforce standards and GCC guidelines.",
         badge: "Compliant"
       }
     ]
@@ -105,7 +105,7 @@ module.exports = {
       { id: "hero", type: "hero", name: "Hero / Main Banner", enabled: true, bgStyle: "gradient" },
       { id: "stats", type: "stats", name: "Key Statistics Display", enabled: true, bgStyle: "white" },
       { id: "jobs", type: "jobs", name: "Live Job Openings Showcase", enabled: true, bgStyle: "white" },
-      { id: "industries", type: "industries", name: "Labor Sectors & Trades Grid", enabled: true, bgStyle: "white" },
+      { id: "industries", type: "industries", name: "Job Sectors & Trades Grid", enabled: true, bgStyle: "white" },
       { id: "features", type: "features", name: "Why Katheval — Enterprise Features", enabled: true, bgStyle: "slate" },
       {
         id: "cta_banner",
@@ -129,7 +129,7 @@ module.exports = {
         items: [
           { q: "How are worker trade skills verified?", a: "All candidates undergo certified practical trade testing at authorized vocational facilities before deployment." },
           { q: "How long do visa and legal procedures take?", a: "Consular processing and overseas work permits for partner countries are completed within an average of 14 days." },
-          { q: "Which industries do you supply manpower for?", a: "We serve construction, oil & gas, hospitality & catering, logistics, warehousing, MEP technical maintenance, and general labor across global projects." }
+          { q: "Which industries do you supply manpower for?", a: "We serve construction, oil & gas, hospitality & catering, logistics, warehousing, MEP technical maintenance, and general workforce across global projects." }
         ]
       }
     ]

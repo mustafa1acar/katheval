@@ -66,8 +66,8 @@ const industries = [
     hover: 'hover:border-green-400 hover:shadow-green-100',
   },
   {
-    id: 'general_labor',
-    name: 'General Labor',
+    id: 'general_workforce',
+    name: 'General Workforce',
     icon: Building,
     count: '2,100+',
     roles: 'Factory Workers · Loading Crew · Facility Cleaners',
@@ -77,7 +77,7 @@ const industries = [
 ];
 
 export default function IndustryGrid({ onSelectIndustry, content }) {
-  const badge = content?.badge || 'Labor Sectors';
+  const badge = content?.badge || 'Job Sectors';
   const headline = content?.headline || 'Specialized Trades & Workforce';
   const subtitle = content?.subtitle || 'Click any sector to request workers';
 

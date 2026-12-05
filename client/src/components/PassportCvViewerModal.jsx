@@ -12,7 +12,7 @@ export default function PassportCvViewerModal({ candidate, onClose, onStatusUpda
   const handleCopyText = () => {
     const textContent = `
 ======================================================
-KATHEVAL MANPOWER SOLUTIONS (katheval.al) - CANDIDATE PROFILE
+KATHEVAL SOLUTIONS (katheval.al) - CANDIDATE PROFILE
 Reference Code: ${candidate.candidate_code}
 Full Name: ${candidate.full_name}
 Profession: ${candidate.profession} (${candidate.experience_years} Years Experience)
@@ -72,7 +72,7 @@ ${candidate.cv_languages || 'N/A'}
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6 bg-slate-900/70 backdrop-blur-sm overflow-y-auto">
       <div className="bg-white w-full max-w-4xl rounded-3xl border border-slate-300 shadow-2xl overflow-hidden my-4 sm:my-8 relative">
-        
+
         {/* Header */}
         <div className="p-4 sm:p-6 bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -130,7 +130,7 @@ ${candidate.cv_languages || 'N/A'}
 
         {/* Content Body */}
         <div className="p-4 sm:p-6 space-y-6 max-h-[75vh] overflow-y-auto custom-scrollbar bg-slate-50">
-          
+
           {/* PASSPORT DETAILS */}
           <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">

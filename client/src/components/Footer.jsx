@@ -36,9 +36,9 @@ export default function Footer({ onOpenCandidateModal, onOpenEmployerModal, onOp
             </div>
           </div>
 
-          {/* Labor Sectors */}
+          {/* Job Sectors */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-widest">Labor Sectors</h4>
+            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-widest">Job Sectors</h4>
             <ul className="space-y-2">
               <li><button onClick={onOpenEmployerModal} className="hover:text-blue-700 transition-colors">Construction & Civil Works</button></li>
               <li><button onClick={onOpenEmployerModal} className="hover:text-blue-700 transition-colors">Oil & Gas / Welders</button></li>

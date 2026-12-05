@@ -29,7 +29,7 @@ app.use('/api/content', require('./routes/content'));
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'online',
-    app: 'Katheval Manpower Supply Platform',
+    app: 'Katheval',
     domain: 'katheval.al',
     payment_system: 'DISABLED (No payments)',
     file_upload_system: 'DISABLED (No file uploads - Text format only)',
@@ -53,9 +53,9 @@ app.get('*', (req, res) => {
     res.send(`
       <!DOCTYPE html>
       <html>
-        <head><title>Katheval Manpower Supply API</title></head>
+        <head><title>Katheval Solutions</title></head>
         <body style="font-family: sans-serif; padding: 40px; background: #0f172a; color: #f8fafc;">
-          <h1>Katheval Manpower Supply Server Running</h1>
+          <h1>Katheval Solutions Server Running</h1>
           <p>Backend API is active on port ${PORT}.</p>
           <p>Official Domain: katheval.al</p>
           <p>Client dev server running via Vite.</p>

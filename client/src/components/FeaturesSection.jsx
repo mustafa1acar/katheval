@@ -32,7 +32,7 @@ const features = [
   {
     icon: ShieldCheck,
     title: 'ISO Compliant',
-    desc: 'Fully aligned with international labor standards and GCC guidelines.',
+    desc: 'Fully aligned with international workforce standards and GCC guidelines.',
     badge: 'Compliant',
     cardBg: 'bg-amber-50 border-amber-100',
     iconBg: 'bg-amber-100 text-amber-700',
