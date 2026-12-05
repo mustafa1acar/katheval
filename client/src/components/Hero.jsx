@@ -2,9 +2,9 @@ import React from 'react';
 import { Users, Building2, ArrowRight, ShieldCheck, Globe, Zap } from 'lucide-react';
 
 const defaultHighlights = [
-  { icon: ShieldCheck, label: 'Trade Tested', color: 'text-blue-700 bg-blue-50 border-blue-200' },
-  { icon: Globe, label: 'Visa Ready', color: 'text-amber-700 bg-amber-50 border-amber-200' },
-  { icon: Zap, label: '14-Day Deploy', color: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
+  { icon: ShieldCheck, label: 'Job', color: 'text-blue-700 bg-blue-50 border-blue-200' },
+  { icon: Globe, label: 'Visa', color: 'text-amber-700 bg-amber-50 border-amber-200' },
+  { icon: Zap, label: 'Tour', color: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
 ];
 
 export default function Hero({ onOpenCandidateModal, onOpenEmployerModal, content, stats: dynamicStats }) {
@@ -17,27 +17,27 @@ export default function Hero({ onOpenCandidateModal, onOpenEmployerModal, conten
 
   const highlightsList = (content?.highlights && content.highlights.length > 0)
     ? content.highlights.map((h, i) => {
-        const icons = [ShieldCheck, Globe, Zap];
-        const colors = [
-          'text-blue-700 bg-blue-50 border-blue-200',
-          'text-amber-700 bg-amber-50 border-amber-200',
-          'text-emerald-700 bg-emerald-50 border-emerald-200'
-        ];
-        return {
-          icon: icons[i % icons.length],
-          label: h.label,
-          color: colors[i % colors.length]
-        };
-      })
+      const icons = [ShieldCheck, Globe, Zap];
+      const colors = [
+        'text-blue-700 bg-blue-50 border-blue-200',
+        'text-amber-700 bg-amber-50 border-amber-200',
+        'text-emerald-700 bg-emerald-50 border-emerald-200'
+      ];
+      return {
+        icon: icons[i % icons.length],
+        label: h.label,
+        color: colors[i % colors.length]
+      };
+    })
     : defaultHighlights;
 
   const displayStats = (dynamicStats && dynamicStats.length >= 3)
     ? dynamicStats.slice(0, 3)
     : [
-        { value: '12,500+', label: 'Deployed Workers' },
-        { value: '500+', label: 'Enterprise Clients' },
-        { value: '12', label: 'Specialized Trades' },
-      ];
+      { value: '12,500+', label: 'Deployed Workers' },
+      { value: '500+', label: 'Enterprise Clients' },
+      { value: '12', label: 'Specialized Trades' },
+    ];
 
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-white via-blue-50/40 to-slate-50 pt-20 pb-20 sm:pt-28 sm:pb-28 border-b border-slate-200">
