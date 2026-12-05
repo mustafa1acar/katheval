@@ -115,7 +115,7 @@ export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, onOp
                 className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition-all shadow-sm"
               >
                 <User className="w-4 h-4 text-blue-700" />
-                <span>{candidateUser ? 'My Status' : 'Worker Login'}</span>
+                <span>{candidateUser ? 'My Status' : 'Candidate Login'}</span>
               </button>
             )}
 
@@ -179,7 +179,7 @@ export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, onOp
                   onClick={() => { setMobileMenuOpen(false); onOpenCandidatePortal(); }}
                   className="w-full py-3 rounded-xl bg-white text-slate-700 font-semibold text-sm border border-slate-200 flex items-center justify-center gap-2"
                 >
-                  <User className="w-4 h-4 text-blue-700" /> {candidateUser ? 'My Application Status' : 'Worker Login / Sign Up'}
+                  <User className="w-4 h-4 text-blue-700" /> {candidateUser ? 'My Application Status' : 'Candidate Login / Sign Up'}
                 </button>
               )}
               <button

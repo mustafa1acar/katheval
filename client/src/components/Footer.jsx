@@ -54,7 +54,7 @@ export default function Footer({ onOpenCandidateModal, onOpenEmployerModal, onOp
             <ul className="space-y-2">
               <li><button onClick={onOpenCandidateModal} className="hover:text-blue-700 transition-colors">Online Job Application</button></li>
               {onOpenCandidatePortal && (
-                <li><button onClick={onOpenCandidatePortal} className="hover:text-blue-700 transition-colors">Worker Login / Check Status</button></li>
+                <li><button onClick={onOpenCandidatePortal} className="hover:text-blue-700 transition-colors">Candidate Login / Check Status</button></li>
               )}
               <li><button onClick={onOpenEmployerModal} className="hover:text-blue-700 transition-colors">Employer Inquiry</button></li>
               {onNavigatePage && (

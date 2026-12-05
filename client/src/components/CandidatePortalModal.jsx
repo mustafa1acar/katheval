@@ -135,18 +135,16 @@ export default function CandidatePortalModal({ isOpen, onClose, onOpenApplyModal
                 <button
                   type="button"
                   onClick={() => { setMode('login'); setError(''); }}
-                  className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
-                    mode === 'login' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${mode === 'login' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                    }`}
                 >
-                  <LogIn className="w-3.5 h-3.5" /> Worker Login
+                  <LogIn className="w-3.5 h-3.5" /> Candidate Login
                 </button>
                 <button
                   type="button"
                   onClick={() => { setMode('signup'); setError(''); }}
-                  className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
-                    mode === 'signup' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${mode === 'signup' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                    }`}
                 >
                   <UserPlus className="w-3.5 h-3.5" /> Create Account
                 </button>
@@ -231,8 +229,8 @@ export default function CandidatePortalModal({ isOpen, onClose, onOpenApplyModal
                   {loading
                     ? 'Please wait...'
                     : mode === 'signup'
-                    ? 'Sign Up & Check My Status'
-                    : 'Log In to Worker Portal'}
+                      ? 'Sign Up & Check My Status'
+                      : 'Log In to Worker Portal'}
                 </button>
               </form>
             </>
