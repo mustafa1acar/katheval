@@ -600,6 +600,38 @@ export default function CmsContentEditor({ onContentUpdated }) {
                   </div>
                 </div>
 
+                {/* Hero Highlight Pills */}
+                <div className="pt-2 border-t border-white/10 space-y-2">
+                  <label className="block text-xs font-bold text-slate-300">Highlight Badges (3 Pills)</label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[0, 1, 2].map(idx => {
+                      const defaults = ['Job', 'Visa', 'Tour'];
+                      const currentList = content.hero?.highlights && content.hero.highlights.length > 0
+                        ? content.hero.highlights
+                        : defaults.map((label, i) => ({ label, color: ['blue', 'amber', 'emerald'][i] }));
+                      const item = currentList[idx] || { label: defaults[idx], color: ['blue', 'amber', 'emerald'][idx] };
+                      return (
+                        <input
+                          key={idx}
+                          type="text"
+                          value={item.label || ''}
+                          placeholder={defaults[idx]}
+                          onChange={e => {
+                            const copy = [...currentList];
+                            while (copy.length < 3) {
+                              const i = copy.length;
+                              copy.push({ label: defaults[i], color: ['blue', 'amber', 'emerald'][i] });
+                            }
+                            copy[idx] = { ...copy[idx], label: e.target.value };
+                            updateNestedState('hero.highlights', copy);
+                          }}
+                          className="w-full bg-white/5 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+
                 {/* Hero Image Upload */}
                 <div className="pt-2 border-t border-white/10 space-y-2">
                   <label className="block text-xs font-bold text-slate-300">Custom Hero Banner / Graphic (Optional)</label>
