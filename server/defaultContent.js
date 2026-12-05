@@ -20,9 +20,9 @@ module.exports = {
     ctaEmployerText: "Request Workforce",
     heroImageUrl: "", // Optional custom banner/image
     highlights: [
-      { label: "Trade Tested", color: "blue" },
-      { label: "Visa Ready", color: "amber" },
-      { label: "14-Day Deploy", color: "emerald" }
+      { label: "Job", color: "blue" },
+      { label: "Visa", color: "amber" },
+      { label: "Tour", color: "emerald" }
     ]
   },
   stats: [
