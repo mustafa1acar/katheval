@@ -10,7 +10,7 @@ export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, acti
   const phone = general?.phone || '+91 97336 21111';
   const whatsappNum = general?.whatsappNumber || '919733621111';
   const email = general?.supportEmail || general?.email || 'manpower@katheval.al';
-  const tagline = general?.tagline || 'Licensed Global Manpower Agency';
+  const tagline = general?.tagline || 'Licensed Global Agency';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -19,10 +19,10 @@ export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, acti
   }, []);
 
   const navLinks = [
-    { id: 'home',       label: 'Home' },
-    { id: 'jobs',       label: 'Job Openings' },
+    { id: 'home', label: 'Home' },
+    { id: 'jobs', label: 'Job Openings' },
     { id: 'industries', label: 'Job Sectors' },
-    { id: 'about',      label: 'About' },
+    { id: 'about', label: 'About' },
   ];
 
   const handleNavClick = (id) => {
@@ -86,11 +86,10 @@ export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, acti
                 key={link.id}
                 id={`nav-${link.id}`}
                 onClick={() => handleNavClick(link.id)}
-                className={`py-1 relative transition-colors ${
-                  activeTab === link.id
+                className={`py-1 relative transition-colors ${activeTab === link.id
                     ? 'text-blue-700 font-bold'
                     : 'hover:text-blue-600'
-                }`}
+                  }`}
               >
                 {link.label}
                 {activeTab === link.id && (
@@ -148,11 +147,10 @@ export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, acti
                 <button
                   key={link.id}
                   onClick={() => handleNavClick(link.id)}
-                  className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
-                    activeTab === link.id
+                  className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition-all ${activeTab === link.id
                       ? 'bg-blue-50 text-blue-700 font-bold'
                       : 'text-slate-700 hover:bg-slate-50'
-                  }`}
+                    }`}
                 >
                   <span>{link.label}</span>
                   <ChevronRight className="w-4 h-4 text-slate-400" />
