@@ -1,13 +1,13 @@
 // Default landing page content and settings for Katheval Manpower Platform
 module.exports = {
   general: {
-    siteName: "Katheval Solutions",
+    siteName: "Katheval",
     tagline: "People Beyond Borders",
     logoUrl: "/logo.jpeg",
     phone: "+91 97336 21111",
     whatsappNumber: "919733621111",
     email: "operations@katheval.al",
-    supportEmail: "manpower@katheval.al",
+    supportEmail: "info@katheval.al",
     address: "Tirana, Albania & Global Dispatch Offices",
     copyrightText: "© 2026 Katheval Solutions (katheval.al). All rights reserved."
   },
@@ -15,9 +15,9 @@ module.exports = {
     badge: "Licensed International Recruitment Agency",
     titlePart1: "Skilled Workers, ",
     titleHighlight: "Global Projects",
-    subtitle: "Katheval connects verified, trade-tested manpower to construction, oil & gas, hospitality, and logistics projects worldwide.",
+    subtitle: "Katheval connects verified, trade-tested workforce to construction, oil & gas, hospitality, and logistics projects worldwide.",
     ctaCandidateText: "Apply as Candidate",
-    ctaEmployerText: "Request Manpower",
+    ctaEmployerText: "Request Workforce",
     heroImageUrl: "", // Optional custom banner/image
     highlights: [
       { label: "Trade Tested", color: "blue" },
@@ -115,7 +115,7 @@ module.exports = {
         bgStyle: "blue",
         title: "Need Qualified Workforce for Your Global Project?",
         subtitle: "Trade-tested personnel, rapid 14-day mobilization and full legal clearance — delivered worldwide.",
-        buttonText: "Request Manpower Now",
+        buttonText: "Request Workforce Now",
         action: "employer"
       },
       {
@@ -125,11 +125,11 @@ module.exports = {
         enabled: true,
         bgStyle: "white",
         title: "Frequently Asked Questions",
-        subtitle: "Everything about manpower deployment, visas, and worker certification.",
+        subtitle: "Everything about workforce deployment, visas, and worker certification.",
         items: [
           { q: "How are worker trade skills verified?", a: "All candidates undergo certified practical trade testing at authorized vocational facilities before deployment." },
           { q: "How long do visa and legal procedures take?", a: "Consular processing and overseas work permits for partner countries are completed within an average of 14 days." },
-          { q: "Which industries do you supply manpower for?", a: "We serve construction, oil & gas, hospitality & catering, logistics, warehousing, MEP technical maintenance, and general workforce across global projects." }
+          { q: "Which industries do you supply workforce for?", a: "We serve construction, oil & gas, hospitality & catering, logistics, warehousing, MEP technical maintenance, and general workforce across global projects." }
         ]
       }
     ]

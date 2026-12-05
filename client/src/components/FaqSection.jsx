@@ -5,7 +5,7 @@ export default function FaqSection({ config }) {
   if (!config || config.enabled === false) return null;
 
   const title = config.title || 'Frequently Asked Questions';
-  const subtitle = config.subtitle || 'Everything about manpower deployment, visas, and worker certification.';
+  const subtitle = config.subtitle || 'Everything about workforce deployment, visas, and worker certification.';
   const items = config.items || [];
 
   const [openIndex, setOpenIndex] = useState(0);

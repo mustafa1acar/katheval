@@ -6,10 +6,11 @@ export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, acti
   const [scrolled, setScrolled] = useState(false);
 
   const logoUrl = general?.logoUrl || '/logo.jpeg';
-  const siteName = general?.siteName || 'KATHEVAL';
+  const rawSiteName = general?.siteName || 'Katheval';
+  const siteName = rawSiteName.replace(/\s*manpower(\s+supply)?/gi, '').trim() || 'Katheval';
   const phone = general?.phone || '+91 97336 21111';
   const whatsappNum = general?.whatsappNumber || '919733621111';
-  const email = general?.supportEmail || general?.email || 'manpower@katheval.al';
+  const email = general?.supportEmail || general?.email || 'operations@katheval.al';
   const tagline = general?.tagline || 'Licensed Global Agency';
 
   useEffect(() => {
@@ -72,9 +73,6 @@ export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, acti
             <div className="hidden lg:block border-l border-slate-200 pl-3">
               <span className="text-base font-black text-slate-900 group-hover:text-blue-700 transition-colors block tracking-tight">
                 {siteName}
-              </span>
-              <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block">
-                {tagline} · katheval.al
               </span>
             </div>
           </div>

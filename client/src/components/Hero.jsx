@@ -11,8 +11,8 @@ export default function Hero({ onOpenCandidateModal, onOpenEmployerModal, conten
   const badge = content?.badge || 'Licensed International Recruitment Agency';
   const titlePart1 = content?.titlePart1 !== undefined ? content.titlePart1 : 'Skilled Workers, ';
   const titleHighlight = content?.titleHighlight || 'Global Projects';
-  const subtitle = content?.subtitle || 'Katheval connects verified, trade-tested manpower to construction, oil & gas, hospitality, and logistics projects worldwide.';
-  const ctaEmployerText = content?.ctaEmployerText || 'Request Manpower';
+  const subtitle = content?.subtitle || 'Katheval connects verified, trade-tested workforce to construction, oil & gas, hospitality, and logistics projects worldwide.';
+  const ctaEmployerText = content?.ctaEmployerText || 'Request Workforce';
   const ctaCandidateText = content?.ctaCandidateText || 'Apply as Worker';
 
   const highlightsList = (content?.highlights && content.highlights.length > 0)

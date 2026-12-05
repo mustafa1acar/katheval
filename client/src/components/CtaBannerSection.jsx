@@ -6,7 +6,7 @@ export default function CtaBannerSection({ config, onOpenEmployerModal, onOpenCa
 
   const title = config.title || 'Need Qualified Workforce for Your Global Project?';
   const subtitle = config.subtitle || 'Trade-tested personnel, rapid 14-day mobilization and full legal clearance — delivered worldwide.';
-  const buttonText = config.buttonText || 'Request Manpower Now';
+  const buttonText = config.buttonText || 'Request Workforce Now';
   const action = config.action || 'employer';
 
   const handleClick = () => {

@@ -8,7 +8,7 @@ export default function Footer({ onOpenCandidateModal, onOpenEmployerModal, onOp
   const phone = general?.phone || '+91 97336 21111';
   const whatsappNum = general?.whatsappNumber || '919733621111';
   const email = general?.email || 'operations@katheval.al';
-  const copyright = general?.copyrightText || `© ${new Date().getFullYear()} Katheval SH.P.K. Manpower Solutions. All rights reserved. (katheval.al)`;
+  const copyright = general?.copyrightText || `© ${new Date().getFullYear()} Katheval SH.P.K. Workforce Solutions. All rights reserved. (katheval.al)`;
 
   return (
     <footer className="bg-slate-50 border-t border-slate-200 pt-14 pb-10 text-slate-600 text-xs">
@@ -28,7 +28,7 @@ export default function Footer({ onOpenCandidateModal, onOpenEmployerModal, onOp
               />
             </div>
             <p className="text-slate-600 text-xs leading-relaxed">
-              Katheval SH.P.K. is a licensed international manpower agency connecting verified workforce to global projects.
+              Katheval SH.P.K. is a licensed international recruitment agency connecting verified workforce to global projects.
             </p>
             <div className="flex items-center gap-2 text-blue-700 text-[11px] font-semibold bg-blue-50 px-3 py-1.5 rounded-lg w-fit border border-blue-200 shadow-sm">
               <Globe className="w-3.5 h-3.5 text-blue-600" />
