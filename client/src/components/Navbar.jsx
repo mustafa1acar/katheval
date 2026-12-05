@@ -85,8 +85,8 @@ export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, acti
                 id={`nav-${link.id}`}
                 onClick={() => handleNavClick(link.id)}
                 className={`py-1 relative transition-colors ${activeTab === link.id
-                    ? 'text-blue-700 font-bold'
-                    : 'hover:text-blue-600'
+                  ? 'text-blue-700 font-bold'
+                  : 'hover:text-blue-600'
                   }`}
               >
                 {link.label}
@@ -105,7 +105,7 @@ export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, acti
               className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all shadow-sm"
             >
               <Building2 className="w-4 h-4 text-blue-700" />
-              <span>Request Workers</span>
+              <span> Request Manpower</span>
             </button>
 
             <button
@@ -146,8 +146,8 @@ export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, acti
                   key={link.id}
                   onClick={() => handleNavClick(link.id)}
                   className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition-all ${activeTab === link.id
-                      ? 'bg-blue-50 text-blue-700 font-bold'
-                      : 'text-slate-700 hover:bg-slate-50'
+                    ? 'bg-blue-50 text-blue-700 font-bold'
+                    : 'text-slate-700 hover:bg-slate-50'
                     }`}
                 >
                   <span>{link.label}</span>
@@ -167,7 +167,7 @@ export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, acti
                 onClick={() => { setMobileMenuOpen(false); onOpenEmployerModal(); }}
                 className="w-full py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm border border-slate-200 flex items-center justify-center gap-2"
               >
-                <Building2 className="w-4 h-4 text-blue-700" /> Request Workers
+                <Building2 className="w-4 h-4 text-blue-700" />  Request Manpower
               </button>
             </div>
           </div>

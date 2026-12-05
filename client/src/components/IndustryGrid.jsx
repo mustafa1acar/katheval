@@ -79,7 +79,7 @@ const industries = [
 export default function IndustryGrid({ onSelectIndustry, content }) {
   const badge = content?.badge || 'Job Sectors';
   const headline = content?.headline || 'Specialized Trades & Workforce';
-  const subtitle = content?.subtitle || 'Click any sector to request workers';
+  const subtitle = content?.subtitle || 'Click any sector to  Request Manpower';
 
   const defaultIcons = [HardHat, Flame, Hotel, Truck, Stethoscope, Wrench, Sprout, Building];
   const defaultStyles = [
@@ -95,17 +95,17 @@ export default function IndustryGrid({ onSelectIndustry, content }) {
 
   const items = (content?.sectors && content.sectors.length > 0)
     ? content.sectors.map((sec, idx) => {
-        const style = defaultStyles[idx % defaultStyles.length];
-        return {
-          id: sec.id || `sec_${idx}`,
-          name: sec.name,
-          count: sec.count,
-          roles: sec.roles,
-          icon: defaultIcons[idx % defaultIcons.length],
-          iconBg: style.iconBg,
-          hover: style.hover
-        };
-      })
+      const style = defaultStyles[idx % defaultStyles.length];
+      return {
+        id: sec.id || `sec_${idx}`,
+        name: sec.name,
+        count: sec.count,
+        roles: sec.roles,
+        icon: defaultIcons[idx % defaultIcons.length],
+        iconBg: style.iconBg,
+        hover: style.hover
+      };
+    })
     : industries;
 
   return (
@@ -145,7 +145,7 @@ export default function IndustryGrid({ onSelectIndustry, content }) {
                   <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">{ind.roles}</p>
                 </div>
                 <div className="flex items-center justify-between text-xs font-bold text-blue-700 group-hover:text-blue-800 border-t border-slate-100 pt-3">
-                  <span>Request Workers</span>
+                  <span> Request Manpower</span>
                   <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </div>
               </div>
