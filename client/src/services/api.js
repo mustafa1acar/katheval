@@ -20,6 +20,31 @@ export async function createCandidate(data) {
   return res.json();
 }
 
+export async function candidateSignup(data) {
+  const res = await fetch(`${API_BASE}/candidates/auth/signup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  return res.json();
+}
+
+export async function candidateLogin(data) {
+  const res = await fetch(`${API_BASE}/candidates/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  return res.json();
+}
+
+export async function fetchCandidateMe(token) {
+  const res = await fetch(`${API_BASE}/candidates/auth/me`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  return res.json();
+}
+
 export async function updateCandidateStatus(id, status) {
   const res = await fetch(`${API_BASE}/candidates/${id}/status`, {
     method: 'PUT',

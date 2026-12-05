@@ -10,7 +10,7 @@ import {
   Sparkles, Sliders, Globe, Phone, Mail, Image, Layers,
   BarChart3, Plus, Trash2, ArrowUpRight, HelpCircle,
   LayoutGrid, ArrowUp, ArrowDown, Settings, Monitor, Smartphone,
-  Tablet, ChevronRight, ChevronDown, Check, ExternalLink, ShieldCheck
+  Tablet, ChevronRight, ChevronDown, Check, ExternalLink, ShieldCheck, FileText
 } from 'lucide-react';
 
 // Components for live preview
@@ -229,6 +229,7 @@ export default function CmsContentEditor({ onContentUpdated }) {
     { id: 'industries', label: 'Job Sectors & Trades', icon: Sliders, desc: 'Manage industry cards, counts, and job roles' },
     { id: 'cta', label: 'CTA Banner Block', icon: ArrowUpRight, desc: 'Configure call-to-action banner text & button' },
     { id: 'faq', label: 'FAQ Accordion Block', icon: HelpCircle, desc: 'Manage frequently asked questions & answers' },
+    { id: 'pages', label: 'Pages (About/Legal)', icon: FileText, desc: 'Edit About Us, Privacy Policy & Terms and Conditions' },
   ];
 
   const sectionsToRender = getSections();
@@ -375,7 +376,7 @@ export default function CmsContentEditor({ onContentUpdated }) {
               })}
             </div>
             <div className="grid grid-cols-3 gap-1.5 mt-1.5">
-              {panels.slice(6).map(p => {
+              {panels.slice(6, 9).map(p => {
                 const Icon = p.icon;
                 const active = activePanel === p.id;
                 return (
@@ -394,6 +395,28 @@ export default function CmsContentEditor({ onContentUpdated }) {
                 );
               })}
             </div>
+            {panels.length > 9 && (
+              <div className="grid grid-cols-1 gap-1.5 mt-1.5">
+                {panels.slice(9).map(p => {
+                  const Icon = p.icon;
+                  const active = activePanel === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      onClick={() => setActivePanel(p.id)}
+                      className={`p-2 rounded-xl text-[11px] font-bold border transition-all flex items-center justify-center gap-2 ${
+                        active
+                          ? 'bg-blue-600 text-white border-blue-500 shadow-md shadow-blue-500/20'
+                          : 'bg-white/5 text-slate-300 border-white/8 hover:bg-white/10'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                      <span>{p.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Active Panel Content */}
@@ -1147,6 +1170,59 @@ export default function CmsContentEditor({ onContentUpdated }) {
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {/* 10. ABOUT US, PRIVACY POLICY & TERMS */}
+            {activePanel === 'pages' && (
+              <div className="space-y-5">
+                <div className="border-b border-white/10 pb-3">
+                  <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
+                    <FileText className="w-4 h-4 text-blue-400" /> About Us, Privacy Policy & Terms
+                  </h3>
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    Edit your company About page, Privacy Policy, and Terms & Conditions.
+                  </p>
+                </div>
+
+                {[
+                  { key: 'about', label: 'About Us Page' },
+                  { key: 'privacy', label: 'Privacy Policy' },
+                  { key: 'terms', label: 'Terms & Conditions' }
+                ].map(pg => (
+                  <div key={pg.key} className="p-3.5 bg-white/5 border border-white/10 rounded-xl space-y-2.5">
+                    <span className="text-[11px] font-bold text-blue-400 uppercase tracking-wider block">
+                      {pg.label}
+                    </span>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-300 mb-1">Page Title</label>
+                      <input
+                        type="text"
+                        value={content.pages?.[pg.key]?.title || ''}
+                        onChange={e => updateNestedState(`pages.${pg.key}.title`, e.target.value)}
+                        className="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-300 mb-1">Subtitle</label>
+                      <input
+                        type="text"
+                        value={content.pages?.[pg.key]?.subtitle || ''}
+                        onChange={e => updateNestedState(`pages.${pg.key}.subtitle`, e.target.value)}
+                        className="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-300 mb-1">Content Body</label>
+                      <textarea
+                        rows={5}
+                        value={content.pages?.[pg.key]?.body || ''}
+                        onChange={e => updateNestedState(`pages.${pg.key}.body`, e.target.value)}
+                        className="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500 resize-y"
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
 

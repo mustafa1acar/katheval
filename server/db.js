@@ -41,6 +41,7 @@ const dbConfig = getResolvedDbConfig();
 
 // In-Memory Fallback Storage if MySQL DB is offline
 const inMemoryStore = {
+  candidate_accounts: [],
   candidates: [
     {
       id: 1,
@@ -329,6 +330,17 @@ async function autoMigrateTables() {
         requirements TEXT,
         benefits TEXT,
         is_active BOOLEAN DEFAULT TRUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `);
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS candidate_accounts (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        full_name VARCHAR(255) NOT NULL,
+        email VARCHAR(255) NOT NULL UNIQUE,
+        phone VARCHAR(100),
+        password_hash VARCHAR(255) NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `);

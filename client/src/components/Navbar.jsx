@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { UserPlus, Building2, Menu, X, ChevronRight, Phone, Mail, Globe } from 'lucide-react';
+import { UserPlus, Building2, Menu, X, ChevronRight, Phone, Mail, Globe, User } from 'lucide-react';
 
-export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, activeTab, setActiveTab, general }) {
+export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, onOpenCandidatePortal, candidateUser, activeTab, setActiveTab, general }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -108,6 +108,17 @@ export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, acti
               <span> Request Manpower</span>
             </button>
 
+            {onOpenCandidatePortal && (
+              <button
+                id="nav-worker-portal-btn"
+                onClick={onOpenCandidatePortal}
+                className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition-all shadow-sm"
+              >
+                <User className="w-4 h-4 text-blue-700" />
+                <span>{candidateUser ? 'My Status' : 'Worker Login'}</span>
+              </button>
+            )}
+
             <button
               id="nav-candidate-btn"
               onClick={onOpenCandidateModal}
@@ -163,6 +174,14 @@ export default function Navbar({ onOpenCandidateModal, onOpenEmployerModal, acti
               >
                 <UserPlus className="w-5 h-5" /> Apply as Worker
               </button>
+              {onOpenCandidatePortal && (
+                <button
+                  onClick={() => { setMobileMenuOpen(false); onOpenCandidatePortal(); }}
+                  className="w-full py-3 rounded-xl bg-white text-slate-700 font-semibold text-sm border border-slate-200 flex items-center justify-center gap-2"
+                >
+                  <User className="w-4 h-4 text-blue-700" /> {candidateUser ? 'My Application Status' : 'Worker Login / Sign Up'}
+                </button>
+              )}
               <button
                 onClick={() => { setMobileMenuOpen(false); onOpenEmployerModal(); }}
                 className="w-full py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm border border-slate-200 flex items-center justify-center gap-2"

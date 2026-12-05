@@ -1,7 +1,7 @@
 import React from 'react';
 import { Mail, Phone, MapPin, Globe } from 'lucide-react';
 
-export default function Footer({ onOpenCandidateModal, onOpenEmployerModal, onOpenAdminModal, general }) {
+export default function Footer({ onOpenCandidateModal, onOpenEmployerModal, onOpenCandidatePortal, onNavigatePage, onOpenAdminModal, general }) {
   const logoUrl = general?.logoUrl || '/logo.jpeg';
   const tagline = general?.tagline || 'People Beyond Borders';
   const address = general?.address || 'Pristina (HQ) · Doha · Dubai · Istanbul';
@@ -53,8 +53,17 @@ export default function Footer({ onOpenCandidateModal, onOpenEmployerModal, onOp
             <h4 className="text-xs font-bold text-slate-900 uppercase tracking-widest">Opportunities & Portal</h4>
             <ul className="space-y-2">
               <li><button onClick={onOpenCandidateModal} className="hover:text-blue-700 transition-colors">Online Job Application</button></li>
-              <li><button onClick={onOpenCandidateModal} className="hover:text-blue-700 transition-colors">Submit Passport Details</button></li>
+              {onOpenCandidatePortal && (
+                <li><button onClick={onOpenCandidatePortal} className="hover:text-blue-700 transition-colors">Worker Login / Check Status</button></li>
+              )}
               <li><button onClick={onOpenEmployerModal} className="hover:text-blue-700 transition-colors">Employer Inquiry</button></li>
+              {onNavigatePage && (
+                <>
+                  <li><button onClick={() => onNavigatePage('about')} className="hover:text-blue-700 transition-colors">About Us</button></li>
+                  <li><button onClick={() => onNavigatePage('privacy')} className="hover:text-blue-700 transition-colors">Privacy Policy</button></li>
+                  <li><button onClick={() => onNavigatePage('terms')} className="hover:text-blue-700 transition-colors">Terms & Conditions</button></li>
+                </>
+              )}
             </ul>
           </div>
 
@@ -87,7 +96,17 @@ export default function Footer({ onOpenCandidateModal, onOpenEmployerModal, onOp
         <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-500 text-[11px]">
           <p>{copyright}</p>
           <div className="flex items-center gap-4 text-slate-500">
-            <span>Human Resources</span> · <span>Visa Services</span> · <span>Global Opportunities</span>
+            {onNavigatePage ? (
+              <>
+                <button type="button" onClick={() => onNavigatePage('about')} className="hover:text-blue-700 transition-colors">About Us</button>
+                <span>·</span>
+                <button type="button" onClick={() => onNavigatePage('privacy')} className="hover:text-blue-700 transition-colors">Privacy Policy</button>
+                <span>·</span>
+                <button type="button" onClick={() => onNavigatePage('terms')} className="hover:text-blue-700 transition-colors">Terms & Conditions</button>
+              </>
+            ) : (
+              <><span>Human Resources</span> · <span>Visa Services</span> · <span>Global Opportunities</span></>
+            )}
           </div>
         </div>
 

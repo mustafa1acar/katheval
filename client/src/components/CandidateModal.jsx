@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createCandidate } from '../services/api';
 import { X, FileText, CheckCircle2, User, Globe, Briefcase, AlertCircle, ArrowRight, ArrowLeft, Copy, Check } from 'lucide-react';
 
-export default function CandidateModal({ isOpen, onClose, defaultProfession = '' }) {
+export default function CandidateModal({ isOpen, onClose, defaultProfession = '', prefillUser = null }) {
   const [formData, setFormData] = useState({
     full_name: '',
     email: '',
@@ -40,6 +40,17 @@ export default function CandidateModal({ isOpen, onClose, defaultProfession = ''
       setFormData(prev => ({ ...prev, profession: defaultProfession }));
     }
   }, [defaultProfession]);
+
+  useEffect(() => {
+    if (prefillUser) {
+      setFormData(prev => ({
+        ...prev,
+        full_name: prev.full_name || prefillUser.full_name || '',
+        email: prev.email || prefillUser.email || '',
+        phone: prev.phone || prefillUser.phone || '',
+      }));
+    }
+  }, [prefillUser]);
 
   if (!isOpen) return null;
 

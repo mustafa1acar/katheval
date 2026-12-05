@@ -133,5 +133,22 @@ module.exports = {
         ]
       }
     ]
+  },
+  pages: {
+    about: {
+      title: "About Katheval",
+      subtitle: "Licensed international recruitment agency connecting skilled professionals with global projects.",
+      body: "Katheval SH.P.K. is an international recruitment and talent mobilization agency headquartered in Tirana, Albania, serving construction, oil & gas, hospitality, logistics, and engineering projects worldwide.\n\nOur mission is to bridge verified technical talent with reputable global employers through transparent screening, certified vocational testing, and compliant consular mobilization.\n\nWith dedicated operations teams and partner hubs across Europe and the GCC, we deliver end-to-end workforce coordination—from candidate vetting and documentation to safe onboarding."
+    },
+    privacy: {
+      title: "Privacy Policy",
+      subtitle: "How we collect, protect, and process your personal and application data.",
+      body: "Effective Date: January 2026\n\n1. Information We Collect\nWhen you submit a candidate application, create a worker account, or submit an employer inquiry, we collect contact details (name, email, phone), professional qualifications, CV text, and passport identification details provided voluntarily by you.\n\n2. How We Use Your Information\nYour information is used strictly for recruitment evaluation, matching candidates with verified job openings, visa and work permit processing, and communicating application status updates.\n\n3. Data Security & Retention\nWe apply strict access controls to protect candidate and employer records. We never sell or rent personal data to third parties.\n\n4. Your Rights\nYou may request access to, correction of, or deletion of your personal data at any time by contacting info@katheval.al."
+    },
+    terms: {
+      title: "Terms & Conditions",
+      subtitle: "Terms of use and recruitment guidelines for candidates and employers.",
+      body: "Effective Date: January 2026\n\n1. Scope of Services\nKatheval SH.P.K. provides international recruitment, candidate screening, and employer talent matching services via katheval.al.\n\n2. Candidate Responsibilities\nApplicants must provide accurate, truthful personal, passport, and work history details. Submitting falsified credentials will result in immediate disqualification.\n\n3. Employer Responsibilities\nEmployers requesting personnel agree to provide accurate job terms, compensation details, and safe working conditions compliant with applicable local labor laws.\n\n4. No Unsolicited Fees\nOfficial recruitment communications are conducted solely through verified @katheval.al channels.\n\n5. Contact\nFor legal or compliance questions, please contact operations@katheval.al."
+    }
   }
 };

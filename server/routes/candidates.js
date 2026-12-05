@@ -1,6 +1,158 @@
 const express = require('express');
+const crypto = require('crypto');
 const router = express.Router();
 const db = require('../db');
+
+const TOKEN_SECRET = process.env.CANDIDATE_TOKEN_SECRET || process.env.ADMIN_PASSWORD || 'katheval-candidate-secret-2026';
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+function verifyPassword(password, storedHash) {
+  if (!storedHash || !storedHash.includes(':')) return false;
+  const [salt, keyHex] = storedHash.split(':');
+  const keyBuf = Buffer.from(keyHex, 'hex');
+  const derived = crypto.scryptSync(password, salt, 64);
+  if (keyBuf.length !== derived.length) return false;
+  return crypto.timingSafeEqual(keyBuf, derived);
+}
+
+function signCandidateToken(payload) {
+  const data = Buffer.from(JSON.stringify({ ...payload, iat: Date.now() })).toString('base64url');
+  const sig = crypto.createHmac('sha256', TOKEN_SECRET).update(data).digest('base64url');
+  return `${data}.${sig}`;
+}
+
+function verifyCandidateToken(token) {
+  if (!token || !token.includes('.')) return null;
+  const [data, sig] = token.split('.');
+  const expected = crypto.createHmac('sha256', TOKEN_SECRET).update(data).digest('base64url');
+  if (sig !== expected) return null;
+  try {
+    return JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+}
+
+async function getApplicationsByEmail(email) {
+  const cleanEmail = (email || '').trim().toLowerCase();
+  if (!cleanEmail) return [];
+  if (db.getIsConnected()) {
+    return await db.query(
+      'SELECT id, candidate_code, full_name, email, phone, profession, desired_country, status, created_at FROM candidates WHERE LOWER(email) = ? ORDER BY id DESC',
+      [cleanEmail]
+    );
+  }
+  return db.inMemoryStore.candidates.filter(c => (c.email || '').trim().toLowerCase() === cleanEmail);
+}
+
+// POST /api/candidates/auth/signup - Worker account registration
+router.post('/auth/signup', async (req, res) => {
+  try {
+    const { full_name, email, phone, password } = req.body;
+    const cleanEmail = (email || '').trim().toLowerCase();
+    if (!full_name || !cleanEmail || !password) {
+      return res.status(400).json({ success: false, message: 'Full name, email, and password are required.' });
+    }
+    if (password.length < 6) {
+      return res.status(400).json({ success: false, message: 'Password must be at least 6 characters.' });
+    }
+
+    const password_hash = hashPassword(password);
+    const isConnected = db.getIsConnected();
+    let user = null;
+
+    if (isConnected) {
+      const existing = await db.query('SELECT id FROM candidate_accounts WHERE LOWER(email) = ?', [cleanEmail]);
+      if (existing && existing.length > 0) {
+        return res.status(409).json({ success: false, message: 'An account with this email already exists. Please log in.' });
+      }
+      const result = await db.query(
+        'INSERT INTO candidate_accounts (full_name, email, phone, password_hash) VALUES (?, ?, ?, ?)',
+        [full_name.trim(), cleanEmail, (phone || '').trim(), password_hash]
+      );
+      user = { id: result.insertId, full_name: full_name.trim(), email: cleanEmail, phone: (phone || '').trim() };
+    } else {
+      const existing = db.inMemoryStore.candidate_accounts.find(u => u.email === cleanEmail);
+      if (existing) {
+        return res.status(409).json({ success: false, message: 'An account with this email already exists. Please log in.' });
+      }
+      user = {
+        id: Date.now(),
+        full_name: full_name.trim(),
+        email: cleanEmail,
+        phone: (phone || '').trim(),
+        password_hash,
+        created_at: new Date().toISOString()
+      };
+      db.inMemoryStore.candidate_accounts.push(user);
+    }
+
+    const safeUser = { id: user.id, full_name: user.full_name, email: user.email, phone: user.phone };
+    const token = signCandidateToken(safeUser);
+    const applications = await getApplicationsByEmail(cleanEmail);
+
+    return res.status(201).json({ success: true, token, user: safeUser, applications });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Signup failed: ' + err.message });
+  }
+});
+
+// POST /api/candidates/auth/login - Worker login
+router.post('/auth/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const cleanEmail = (email || '').trim().toLowerCase();
+    if (!cleanEmail || !password) {
+      return res.status(400).json({ success: false, message: 'Email and password are required.' });
+    }
+
+    let account = null;
+    if (db.getIsConnected()) {
+      const rows = await db.query('SELECT * FROM candidate_accounts WHERE LOWER(email) = ?', [cleanEmail]);
+      account = rows && rows[0];
+    } else {
+      account = db.inMemoryStore.candidate_accounts.find(u => u.email === cleanEmail);
+    }
+
+    if (!account || !verifyPassword(password, account.password_hash)) {
+      return res.status(401).json({ success: false, message: 'Invalid email or password.' });
+    }
+
+    const safeUser = { id: account.id, full_name: account.full_name, email: account.email, phone: account.phone };
+    const token = signCandidateToken(safeUser);
+    const applications = await getApplicationsByEmail(cleanEmail);
+
+    return res.json({ success: true, token, user: safeUser, applications });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Login failed: ' + err.message });
+  }
+});
+
+// GET /api/candidates/auth/me - Fetch current worker profile & application statuses
+router.get('/auth/me', async (req, res) => {
+  try {
+    const authHeader = req.headers.authorization || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+    const decoded = verifyCandidateToken(token);
+    if (!decoded || !decoded.email) {
+      return res.status(401).json({ success: false, message: 'Session expired. Please log in again.' });
+    }
+
+    const applications = await getApplicationsByEmail(decoded.email);
+    return res.json({
+      success: true,
+      user: { id: decoded.id, full_name: decoded.full_name, email: decoded.email, phone: decoded.phone },
+      applications
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to load profile: ' + err.message });
+  }
+});
 
 // Helper to generate candidate tracking code
 function generateCandidateCode() {

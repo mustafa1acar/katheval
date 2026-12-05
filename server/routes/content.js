@@ -40,6 +40,17 @@ router.get('/', async (req, res) => {
       content.layout = JSON.parse(JSON.stringify(defaultContent.layout));
     }
 
+    // Ensure legal/info pages (About, Privacy Policy, Terms) exist
+    if (!content.pages) {
+      content.pages = JSON.parse(JSON.stringify(defaultContent.pages));
+    } else {
+      content.pages = {
+        about: content.pages.about || JSON.parse(JSON.stringify(defaultContent.pages.about)),
+        privacy: content.pages.privacy || JSON.parse(JSON.stringify(defaultContent.pages.privacy)),
+        terms: content.pages.terms || JSON.parse(JSON.stringify(defaultContent.pages.terms)),
+      };
+    }
+
     return res.json({
       success: true,
       content

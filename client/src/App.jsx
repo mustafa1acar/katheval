@@ -7,6 +7,8 @@ import FeaturesSection from './components/FeaturesSection';
 import JobList from './components/JobList';
 import CtaBannerSection from './components/CtaBannerSection';
 import FaqSection from './components/FaqSection';
+import LegalPageSection from './components/LegalPageSection';
+import CandidatePortalModal from './components/CandidatePortalModal';
 import CandidateModal from './components/CandidateModal';
 import EmployerRequestModal from './components/EmployerRequestModal';
 import AdminDashboard from './components/AdminDashboard';
@@ -63,6 +65,8 @@ export default function App() {
   const [isEditorRoute, setIsEditorRoute] = useState(false);
   const [siteContent, setSiteContent] = useState(null);
   const [jobsRefreshKey, setJobsRefreshKey] = useState(0);
+  const [candidatePortalOpen, setCandidatePortalOpen] = useState(false);
+  const [candidateUser, setCandidateUser] = useState(null);
 
   // Load active CMS content on initial mount
   useEffect(() => {
@@ -201,6 +205,8 @@ export default function App() {
       <Navbar
         onOpenCandidateModal={() => { setSelectedProfessionForApp(''); setCandidateModalOpen(true); }}
         onOpenEmployerModal={() => { setSelectedIndustryForRequest(''); setEmployerModalOpen(true); }}
+        onOpenCandidatePortal={() => setCandidatePortalOpen(true)}
+        candidateUser={candidateUser}
         onOpenAdminModal={() => { setIsEditorRoute(true); setAdminOpen(true); }}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -232,9 +238,34 @@ export default function App() {
         )}
 
         {activeTab === 'about' && (
-          <div className="pt-8">
+          <div className="pt-2">
+            <LegalPageSection
+              page={siteContent?.pages?.about}
+              type="about"
+              onBackHome={() => setActiveTab('home')}
+            />
             <FeaturesSection content={siteContent?.features} />
             <StatsSection stats={siteContent?.stats} />
+          </div>
+        )}
+
+        {activeTab === 'privacy' && (
+          <div className="pt-2">
+            <LegalPageSection
+              page={siteContent?.pages?.privacy}
+              type="privacy"
+              onBackHome={() => setActiveTab('home')}
+            />
+          </div>
+        )}
+
+        {activeTab === 'terms' && (
+          <div className="pt-2">
+            <LegalPageSection
+              page={siteContent?.pages?.terms}
+              type="terms"
+              onBackHome={() => setActiveTab('home')}
+            />
           </div>
         )}
       </main>
@@ -243,6 +274,11 @@ export default function App() {
       <Footer
         onOpenCandidateModal={() => setCandidateModalOpen(true)}
         onOpenEmployerModal={() => setEmployerModalOpen(true)}
+        onOpenCandidatePortal={() => setCandidatePortalOpen(true)}
+        onNavigatePage={(tab) => {
+          setActiveTab(tab);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
         general={siteContent?.general}
       />
 
@@ -254,6 +290,17 @@ export default function App() {
         isOpen={candidateModalOpen}
         onClose={() => setCandidateModalOpen(false)}
         defaultProfession={selectedProfessionForApp}
+        prefillUser={candidateUser}
+      />
+
+      <CandidatePortalModal
+        isOpen={candidatePortalOpen}
+        onClose={() => setCandidatePortalOpen(false)}
+        onOpenApplyModal={(user) => {
+          if (user) setCandidateUser(user);
+          setCandidateModalOpen(true);
+        }}
+        onSessionChange={setCandidateUser}
       />
 
       <EmployerRequestModal
